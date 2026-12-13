@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState, type MouseEvent } from "react";
-import { CloseIcon, MenuIcon } from "@/components/icon";
+import { CloseIcon, MenuIcon, UserIcon } from "@/components/icon";
+import { useSignedIn } from "@/lib/account/session-store";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import type { Dictionary } from "@/content/dictionaries";
 import { sectionHash, sectionIds, type SectionKey } from "@/content/sections";
@@ -36,12 +37,15 @@ export function Header({
   lang,
   t,
   languageLabel,
+  accountLabels,
 }: {
   lang: Locale;
   t: Dictionary["header"];
   languageLabel: string;
+  accountLabels: Dictionary["account"]["nav"];
 }) {
   const [open, setOpen] = useState(false);
+  const signedIn = useSignedIn();
   const nav = useRef<HTMLElement>(null);
   const active = useActiveSection(observedIds);
 
@@ -90,6 +94,14 @@ export function Header({
               {t.nav[key]}
             </a>
           ))}
+          <a
+            className="account-link"
+            href={href(lang, "account")}
+            onClick={closeMenu}
+          >
+            <UserIcon />
+            {signedIn ? accountLabels.account : accountLabels.signIn}
+          </a>
           <a className="button button-small" {...link("contact")}>
             {t.cta}
           </a>

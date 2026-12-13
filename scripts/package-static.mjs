@@ -1,7 +1,7 @@
 import { readdir, readFile, writeFile, mkdir } from "node:fs/promises";
 import { join, relative } from "node:path";
 import { zipSync, unzipSync } from "fflate";
-import { REQUIRED_DEPLOY_FILES } from "./deploy-files.mjs";
+import { REQUIRED_DEPLOY_FILES, isPrivateDeployPath } from "./deploy-files.mjs";
 
 const entries = {};
 async function collect(directory) {
@@ -20,12 +20,11 @@ for (const required of REQUIRED_DEPLOY_FILES) {
   if (!entries[required])
     throw new Error(`Missing deployment file: ${required}`);
 }
-if (
-  Object.keys(entries).some((path) =>
-    /(^|\/)(?:\.env[^/]*|\.git|node_modules|src|CVs|api)(?:\/|$)/i.test(path),
-  )
-)
-  throw new Error("Source or private files in deployment.");
+const leaked = Object.keys(entries).filter(isPrivateDeployPath);
+if (leaked.length)
+  throw new Error(
+    `Source or private files in deployment: ${leaked.slice(0, 5).join(", ")}`,
+  );
 // Only the generated variants are public; source photographs keep EXIF data.
 if (Object.keys(entries).some((path) => /^images\/(?!generated\/)/.test(path)))
   throw new Error("Source photographs in deployment.");

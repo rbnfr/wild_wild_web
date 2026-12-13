@@ -70,7 +70,12 @@ export default async function RootLayout({
         <a className="skip-link" href="#main">
           {t.common.skipLink}
         </a>
-        <Header lang={lang} t={t.header} languageLabel={t.common.language} />
+        <Header
+          lang={lang}
+          t={t.header}
+          languageLabel={t.common.language}
+          accountLabels={t.account.nav}
+        />
         <main id="main" tabIndex={-1}>
           {children}
         </main>

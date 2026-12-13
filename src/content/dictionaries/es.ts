@@ -269,5 +269,107 @@ export const es = {
     contactForm: "Formulario de contacto",
     email: "Correo electrónico",
   },
+  account: {
+    nav: { signIn: "Entrar", account: "Mi cuenta" },
+    pages: {
+      account: {
+        title: "Tu cuenta",
+        description:
+          "Entra o crea una cuenta para adoptar tu mascota virtual pixelada.",
+      },
+      verify: {
+        title: "Confirmar email",
+        description: "Confirma tu email para activar la cuenta.",
+      },
+      reset: {
+        title: "Nueva contraseña",
+        description: "Elige una contraseña nueva para tu cuenta.",
+      },
+    },
+    intro:
+      "Crea una cuenta para adoptar un perro o un gato pixelado que te acompañe mientras recorres la web.",
+    tabs: { label: "Acceso", signIn: "Entrar", signUp: "Crear cuenta" },
+    fields: {
+      email: "Email",
+      password: "Contraseña",
+      newPassword: "Contraseña nueva",
+      currentPassword: "Contraseña actual",
+      displayName: "Tu nombre",
+      passwordHint:
+        "Al menos 10 caracteres. Una frase de varias palabras es fácil de recordar y difícil de adivinar.",
+    },
+    consent: {
+      privacyBefore: "He leído la ",
+      privacyLink: "política de privacidad",
+      privacyAfter: ".",
+      age: "Tengo 14 años o más.",
+    },
+    actions: {
+      signIn: "Entrar",
+      signUp: "Crear cuenta",
+      forgot: "¿Has olvidado la contraseña?",
+      sendReset: "Enviar enlace",
+      backToSignIn: "Volver a entrar",
+      resend: "Reenviar email de confirmación",
+      signOut: "Cerrar sesión",
+      save: "Guardar",
+      changePassword: "Cambiar contraseña",
+      deleteAccount: "Borrar mi cuenta",
+      confirmDelete: "Borrar definitivamente",
+      cancel: "Cancelar",
+      setPassword: "Guardar contraseña",
+      goToAccount: "Ir a mi cuenta",
+    },
+    messages: {
+      checkEmail:
+        "Revisa tu correo: te hemos enviado un enlace para confirmar el email. Caduca en 24 horas y puede acabar en la carpeta de spam.",
+      resetSent:
+        "Si hay una cuenta con ese email, te hemos enviado un enlace para elegir una contraseña nueva. Caduca en una hora.",
+      resent:
+        "Si la cuenta está pendiente de confirmar, te hemos enviado otro enlace.",
+      verifying: "Confirmando tu email…",
+      verified: "Email confirmado. Ya has entrado en tu cuenta.",
+      resetDone: "Contraseña cambiada. Ya has entrado con la nueva.",
+      saved: "Cambios guardados.",
+      passwordChanged:
+        "Contraseña cambiada. Se han cerrado las sesiones de otros dispositivos.",
+      deleted: "Tu cuenta y tu mascota se han borrado.",
+      signedOut: "Has cerrado sesión.",
+      loading: "Cargando…",
+      deleteWarning:
+        "Se borrarán tu cuenta y tu mascota. No se puede deshacer. Escribe tu contraseña para confirmarlo.",
+    },
+    panel: {
+      greeting: "Hola, {name}",
+      since: "Cuenta creada el {date}",
+      profile: "Perfil",
+      security: "Contraseña",
+      danger: "Borrar la cuenta",
+    },
+    errors: {
+      invalid_field: "Revisa los campos marcados.",
+      emailInvalid: "Escribe un email válido.",
+      nameRequired: "Escribe tu nombre (hasta 40 caracteres).",
+      password_too_short: "La contraseña necesita al menos 10 caracteres.",
+      privacyRequired:
+        "Para crear la cuenta debes aceptar la política de privacidad.",
+      ageRequired: "Para crear la cuenta debes tener 14 años o más.",
+      bad_credentials: "El email o la contraseña no son correctos.",
+      email_not_verified:
+        "Aún no has confirmado tu email. Busca nuestro mensaje o pide que te lo enviemos otra vez.",
+      invalid_token:
+        "Este enlace ya se ha usado o ha caducado. Pide uno nuevo.",
+      too_many_attempts:
+        "Demasiados intentos seguidos. Vuelve a probar dentro de {minutes} min.",
+      not_signed_in: "Tu sesión ha terminado. Entra de nuevo.",
+      nothing_to_change: "No hay cambios que guardar.",
+      unavailable:
+        "No se puede conectar con el servidor ahora mismo. Inténtalo de nuevo más tarde.",
+      server_error:
+        "Algo ha fallado en el servidor. Inténtalo de nuevo más tarde.",
+      missingToken:
+        "Falta el código del enlace. Abre el enlace completo que te enviamos por email.",
+    },
+  },
   legal,
 };

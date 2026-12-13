@@ -40,6 +40,13 @@ export const legal = {
         ],
       },
       {
+        title: "Cuentas de usuario y mascota virtual",
+        paragraphs: [
+          "Las cuentas son personales, gratuitas y para mayores de 14 años. Eres responsable de custodiar tu contraseña y de lo que se haga con tu cuenta.",
+          "La mascota virtual es un entretenimiento sin valor económico. La titular puede modificar o retirar el servicio, y suspender cuentas que se usen de forma abusiva o contraria a estas condiciones.",
+        ],
+      },
+      {
         title: "Legislación aplicable",
         paragraphs: ["Estas condiciones se rigen por la legislación española."],
       },
@@ -48,7 +55,7 @@ export const legal = {
   privacy: {
     title: "Política de privacidad",
     description:
-      "Cómo se tratan los datos que envías por correo electrónico y las estadísticas de visitas.",
+      "Cómo se tratan los datos que envías por correo electrónico, los de tu cuenta y las estadísticas de visitas.",
     sections: [
       { title: "Responsable del tratamiento", paragraphs: owner },
       {
@@ -56,6 +63,14 @@ export const legal = {
         paragraphs: [
           "El formulario de contacto no envía ni guarda datos: prepara un borrador en tu dispositivo. Solo cuando tú envías el correo desde tu aplicación se reciben los datos que incluyas (nombre, email, teléfono, organización y mensaje).",
           "Se usan únicamente para responder a tu consulta o propuesta y, en su caso, prestar el servicio que solicites. No se usan para enviar publicidad.",
+        ],
+      },
+      {
+        title: "Cuenta de usuario y mascota virtual",
+        paragraphs: [
+          "Si creas una cuenta se tratan tu email, el nombre que elijas, tu contraseña (guardada solo como un resumen cifrado del que no se puede recuperar), la fecha de alta y los datos de tu mascota virtual: especie, raza, nombre, accesorios y estado. Se usan únicamente para darte acceso, enviarte los emails de la cuenta (confirmación y cambio de contraseña) y mantener tu mascota. Nunca se usan para publicidad.",
+          "La base jurídica es la prestación del servicio que pides al crear la cuenta (art. 6.1.b del RGPD). Para protegerla de accesos indebidos se cuentan temporalmente los intentos de acceso, con la dirección IP o el email cifrados de forma irreversible, y esos registros se borran a las 24 horas (interés legítimo, art. 6.1.f del RGPD).",
+          "Los datos se guardan mientras mantengas la cuenta. Puedes borrarla en cualquier momento desde «Tu cuenta» y con ella se borra tu mascota. Las cuentas que no se confirman se eliminan a los 7 días. La cuenta es para mayores de 14 años.",
         ],
       },
       {
@@ -100,6 +115,13 @@ export const legal = {
         paragraphs: [
           "Este sitio no utiliza cookies propias ni de terceros con fines analíticos, publicitarios o de personalización. Por eso no se muestra un aviso de cookies.",
           "Solo podrían emplearse cookies técnicas estrictamente necesarias para el funcionamiento del alojamiento, que están exentas de consentimiento según el artículo 22.2 de la LSSI-CE.",
+        ],
+      },
+      {
+        title: "Cookies de la cuenta",
+        paragraphs: [
+          "Solo si entras en tu cuenta se instalan dos cookies técnicas propias: «__Host-sid», que mantiene la sesión iniciada durante 30 días o hasta que la cierres, y «pet», que no contiene ningún dato y solo indica a las páginas que hay una sesión abierta para mostrar tu mascota.",
+          "Son estrictamente necesarias para el servicio que pides y están exentas de consentimiento según el artículo 22.2 de la LSSI-CE. Se borran al cerrar sesión o al borrar la cuenta.",
         ],
       },
       {

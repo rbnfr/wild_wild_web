@@ -1,0 +1,139 @@
+/* Account pages (sign in, sign up, account, email links). One reading column,
+   the same as the legal pages, with the contact form's fields. */
+.account-page {
+  max-width: 560px;
+  padding-block: clamp(50px, 7vw, 80px);
+}
+.account-page h1 {
+  margin-bottom: 18px;
+  font-size: clamp(2.25rem, 1.9rem + 1.8vw, 3.25rem);
+}
+.account-page h2 {
+  margin: 0 0 16px;
+  font-size: 1.375rem;
+}
+.account-intro {
+  margin-bottom: 28px;
+  color: var(--muted);
+}
+.account-loading {
+  color: var(--muted);
+}
+
+/* Sign in / create account switch: two pressed-state buttons. */
+.account-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  margin-bottom: 26px;
+  padding: 4px;
+  border-radius: var(--radius);
+  background: var(--tint);
+}
+.account-tabs button {
+  min-height: 44px;
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+.account-tabs button[aria-pressed="true"] {
+  background: var(--bg);
+  color: var(--brand-deep);
+  box-shadow: 0 1px 3px rgb(12 39 80 / 0.18);
+}
+.account-form .privacy-field {
+  display: grid;
+  gap: 10px;
+}
+/* An inline link inside a checkbox label keeps the text on one baseline. */
+.account-form .checkbox-line .text-link {
+  display: inline;
+  min-height: 0;
+}
+.account-form .submit-button {
+  justify-content: center;
+}
+.account-form .form-field input[readonly] {
+  background: var(--tint);
+  color: var(--muted);
+}
+.form-status.is-error {
+  color: var(--error);
+}
+.form-status:empty {
+  min-height: 0;
+  margin: 0;
+}
+.text-button {
+  min-height: 44px;
+  margin-top: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--brand);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.account-greeting {
+  display: grid;
+  gap: 4px;
+  margin-bottom: 8px;
+  font-size: 1.25rem;
+  font-weight: 650;
+}
+.account-greeting span {
+  font-size: 0.875rem;
+  font-weight: 400;
+  color: var(--muted);
+}
+.account-panel section {
+  margin-top: 36px;
+  padding-top: 28px;
+  border-top: 1px solid var(--line);
+}
+.account-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 36px;
+}
+.account-danger .account-actions {
+  margin-top: 8px;
+}
+.account-danger p {
+  color: var(--muted);
+}
+
+/* Buttons on light surfaces (.button-outline is for the blue bands). */
+.button-secondary {
+  background: transparent;
+  border-color: var(--brand);
+  color: var(--brand);
+}
+.button-secondary:hover {
+  background: var(--tint);
+  border-color: var(--brand-deep);
+  color: var(--brand-deep);
+}
+.button-danger {
+  background: var(--error);
+  border-color: var(--error);
+}
+.button-danger:hover {
+  background: color-mix(in srgb, var(--error) 82%, black);
+  border-color: color-mix(in srgb, var(--error) 82%, black);
+}
+.button:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+/* Header: account link at the end of the navigation. */
+.main-nav > .account-link {
+  gap: 8px;
+}

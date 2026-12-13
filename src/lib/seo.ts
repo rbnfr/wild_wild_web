@@ -1,7 +1,12 @@
 import { site } from "@/content/site";
 import { getDictionary } from "@/content/dictionaries";
 import { locales, type Locale } from "@/i18n/config";
-import { href, pageIds, type PageId } from "@/i18n/routes";
+import {
+  href,
+  indexablePageIds,
+  type LegalPageId,
+  type PageId,
+} from "@/i18n/routes";
 
 // Source files whose commits date each page's content.
 const pageSources: Record<"home" | "legal", string[]> = {
@@ -18,13 +23,16 @@ const pageSources: Record<"home" | "legal", string[]> = {
   ],
 };
 
-// Every public page in every language.
+// Every indexable page in every language (account pages are left out).
 export const sitePages = locales.flatMap((lang) =>
-  pageIds.map((page: PageId) => ({
+  indexablePageIds.map((page: PageId) => ({
     page,
     lang,
     path: href(lang, page),
-    title: page === "home" ? site.name : getDictionary(lang).legal[page].title,
+    title:
+      page === "home"
+        ? site.name
+        : getDictionary(lang).legal[page as LegalPageId].title,
     sources: pageSources[page === "home" ? "home" : "legal"],
   })),
 );

@@ -18,7 +18,12 @@
     "preview": "node scripts/preview-static.mjs",
     "package:static": "npm run build && node scripts/package-static.mjs",
     "predev": "node scripts/prepare-images.mjs",
-    "prepare:git": "npm run build && node scripts/prepare-git-deploy.mjs"
+    "prepare:git": "npm run build && node scripts/prepare-git-deploy.mjs",
+    "api:up": "docker compose -f docker/compose.yml up -d --build --wait",
+    "api:down": "docker compose -f docker/compose.yml down",
+    "api:install": "docker compose -f docker/compose.yml run --rm --no-deps -w /var/www/api php composer install --no-interaction",
+    "api:vendor": "docker compose -f docker/compose.yml run --rm --no-deps -w /var/www/api -e COMPOSER_VENDOR_DIR=vendor-prod php composer install --no-dev --no-interaction --classmap-authoritative",
+    "api:test": "docker compose -f docker/compose.yml run --rm -w /var/www/api php sh -c \"composer install -q --no-interaction && vendor/bin/phpunit\""
   },
   "dependencies": {
     "next": "16.4.5",

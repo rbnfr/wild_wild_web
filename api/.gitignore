@@ -1,0 +1,3 @@
+# Composer: dev install (with PHPUnit) and the production one the export ships.
+/vendor/
+/vendor-prod/
