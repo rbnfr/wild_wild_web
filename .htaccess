@@ -12,6 +12,18 @@ RedirectMatch 404 ^/\.(?!well-known/)
 RedirectMatch 301 ^/aviso-legal/?$ /es/aviso-legal/
 RedirectMatch 301 ^/privacidad/?$ /es/privacidad/
 RedirectMatch 301 ^/cookies/?$ /es/cookies/
+# API internals are never served, even if rewriting were unavailable.
+RedirectMatch 404 ^/api/(?:lib|migrations|vendor)(?:/|$)
+</IfModule>
+<IfModule mod_rewrite.c>
+RewriteEngine On
+# One host: www. redirects to the bare domain, so cookies, the canonical URL
+# and the Origin the API accepts are always the same.
+RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
+RewriteRule ^ https://%1%{REQUEST_URI} [R=301,L]
+# Every /api/... request runs the PHP front controller, the API's only entry.
+RewriteRule ^api/index\.php$ - [L]
+RewriteRule ^api(?:/.*)?$ api/index.php [L]
 </IfModule>
 <IfModule mod_mime.c>
 AddType image/avif .avif
@@ -19,7 +31,7 @@ AddType image/webp .webp
 AddType font/woff2 .woff2
 </IfModule>
 <IfModule mod_headers.c>
-Header always set Content-Security-Policy "default-src 'self'; script-src 'self' https://cloud.umami.is 'sha256-1tPqKETGcTDCIPcyy13ye5wz+vkgXcQbGy/Qi75TwVQ=' 'sha256-6CTYyDbJ87o09nzsqSeJ/JHY1f17iePwDZX88PBC6QI=' 'sha256-7Su+DAQIHBzOFFY8rR9RkZNi2FfJWVO9M7KNCWVFPHk=' 'sha256-BXuofVKMTUJ5Y89qh0MOFYqYMn9jXVdCyvNPeMmENJc=' 'sha256-Hv8fj/tj9N6bXqIWLUfkvtGVAfFsCKIuYpQCgBewfPc=' 'sha256-ItAkjGjkvvksrCg1NGuuTa2TP4twBYAeBVgsO0f7H8s=' 'sha256-OBTN3RiyCV4Bq7dFqZ5a2pAXjnCcCYeTJMO2I/LYKeo=' 'sha256-P38cst4Dng+/zKqe7ayQ+9lW1GELnosHrRuM1xaa9PY=' 'sha256-QoW40i914rZ4q9nD/IVrTVMGYWgHhCOydhIEYVKfNjE=' 'sha256-TVbyth7XQSDXryq/8L9FK2ZQkxk+Ng4UQfKblDHVtg4=' 'sha256-ahMSP5X2YyLjZVXyeJvJpO5MtIMzZ8NdB2w/aS2D5PI=' 'sha256-bO8wZYa+h+uK2EdIBo9SODfibccBu4SCfOdTAk828Qo=' 'sha256-lIYzbqunXn9O0fOBJl5tjHoXt+u+En4Grgtp+ICAab8=' 'sha256-nosVyMeAgD0FuiLapkwNG4WaugRqC+OcTdaJ3L+4xsQ=' 'sha256-zrhva71uJkc4zCSPqHX/RgADPvktEKZF0C7QvP39DCc='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://gateway.umami.is; worker-src 'none'; frame-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'"
+Header always set Content-Security-Policy "default-src 'self'; script-src 'self' https://cloud.umami.is 'sha256-+10xHmt6HBoYH2EEiKwjAZeI578OWo9uqFVg6eWFIN8=' 'sha256-1Nhv+zB3Uweo99glWXDwS/FNbKCGA8kt/4eNnFdsAf0=' 'sha256-2WPP0A2dE9Rnk7he5jZ9CSeGkQtpYAHEbgiUabGSQB4=' 'sha256-5VdaQwakounjYF9rwmWlI3cmWnsGTHfIDKUJmdS7VQw=' 'sha256-8/UmDk/OnwVDtpPFOfcSoAK0LNt2WzMvNFZuAt7tMfU=' 'sha256-8KC2Zpf+gUoWJF2g+iG2KsEmpmSK1EgF91FHJMoPv2U=' 'sha256-8O/L300sTtqrmboT6SKX5chCJOJrNAqiOVW7jiUQ+Aw=' 'sha256-ItAkjGjkvvksrCg1NGuuTa2TP4twBYAeBVgsO0f7H8s=' 'sha256-L+c0UvBTAnm9HJKHZDVLropFRwsynzVPMprfjrqhqyk=' 'sha256-OBTN3RiyCV4Bq7dFqZ5a2pAXjnCcCYeTJMO2I/LYKeo=' 'sha256-P38cst4Dng+/zKqe7ayQ+9lW1GELnosHrRuM1xaa9PY=' 'sha256-QNZpRCQuq+TYidGUaK2hcVZknLH4R+UkAn7Mgj95g3A=' 'sha256-QoW40i914rZ4q9nD/IVrTVMGYWgHhCOydhIEYVKfNjE=' 'sha256-SffqSSdM61iFoRmEdCee6+vgOb7Lr/IykAaAU3XbENA=' 'sha256-YVXjOqB4utxwwP5Nu8L+FPYLmYoxZgErb/34PEOWj+g=' 'sha256-bO8wZYa+h+uK2EdIBo9SODfibccBu4SCfOdTAk828Qo=' 'sha256-fUMq6jN8ch1E6ukjNKH9lkOtUxUmb9BmF2WWYCivoTI=' 'sha256-nChk37RbVK9AsrIm0JXfKhr44vk1br9Oi72LHmGo66c=' 'sha256-o1aWK6RgPbjpvuGGBqdl4M2vqU8f284gKbgrFkTHikc=' 'sha256-qQbwcshiby1w46dGQpkzpH3WC/x/AEL4CDNPxUPZBPE=' 'sha256-rIb3Zy/poX5qjuTt2UyYnXY2uZeLdz++ToruJk3ZcL4=' 'sha256-uLz1XfByZwTXAjrD0dC4AE2BRmKhs6YzyzVsaFwCdDA=' 'sha256-wy9CZiix+fi1c43vXiK6NQlBm3hpZpss6I/arVkeH9Q='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://gateway.umami.is; worker-src 'none'; frame-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'"
 Header always set X-Content-Type-Options "nosniff"
 Header always set X-Frame-Options "DENY"
 Header always set Referrer-Policy "strict-origin-when-cross-origin"
