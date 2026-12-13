@@ -5,6 +5,8 @@ import {
   writeFile,
   mkdir,
   copyFile,
+  cp,
+  stat,
 } from "node:fs/promises";
 import { join } from "node:path";
 import { buildCsp, buildHtaccess } from "./static-headers.mjs";
@@ -61,6 +63,21 @@ for (const [source, name] of [
   ["node_modules/react-dom/LICENSE", "React-DOM-MIT.txt"],
 ])
   await copyFile(source, `out/licenses/${name}`);
+
+// Accounts and pet API: the PHP sources plus the --no-dev Composer install.
+// Without that install the export still builds (pages and e2e tests do not
+// need PHP), but packaging and Git publishing refuse it.
+for (const part of ["index.php", "lib", "migrations"])
+  await cp(`api/${part}`, `out/api/${part}`, { recursive: true });
+let apiNote = "API sources copied";
+if (await stat("api/vendor-prod/autoload.php").catch(() => undefined)) {
+  await cp("api/vendor-prod", "out/api/vendor", { recursive: true });
+  apiNote += " with production dependencies";
+} else
+  console.warn(
+    "API dependencies missing (run `npm run api:vendor`): this export cannot be packaged.",
+  );
+console.log(`${apiNote}.`);
 console.log(
   `Static export ready: ${files.length} files, ${hashes.size} CSP script hashes, ${scriptOrigins.size} external script and ${connectOrigins.size} connect origins.`,
 );

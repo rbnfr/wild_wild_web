@@ -1,0 +1,37 @@
+<!doctype html>
+<!--
+  Development only: every breed, stage, animation and accessory of the pet
+  sprite engine. Not part of the Next.js site or its static export.
+  Run: npx vite src/lib/pet/preview --port 3108
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Pet sprites</title>
+    <link rel="stylesheet" href="./preview.css" />
+  </head>
+  <body>
+    <main>
+      <h1>Pet sprites</h1>
+      <fieldset id="options">
+        <legend>Options</legend>
+      </fieldset>
+      <h2>Walking</h2>
+      <canvas
+        id="walker"
+        width="1400"
+        height="150"
+        aria-label="Walking pets"
+      ></canvas>
+      <h2>Breeds × stages × animations</h2>
+      <table id="grid"></table>
+      <h2>Accessories</h2>
+      <table id="accessories"></table>
+      <h2>Sprite sheets</h2>
+      <div id="sheets"></div>
+    </main>
+    <script type="module" src="./preview.ts"></script>
+  </body>
+</html>

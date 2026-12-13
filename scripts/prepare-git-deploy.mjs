@@ -10,7 +10,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { REQUIRED_DEPLOY_FILES } from "./deploy-files.mjs";
+import { REQUIRED_DEPLOY_FILES, isPrivateDeployPath } from "./deploy-files.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const target = "refs/heads/hostinger-static";
@@ -71,11 +71,7 @@ if ((await lstat(output)).isSymbolicLink())
 async function collect(directory, prefix = "") {
   for (const entry of await readdir(directory, { withFileTypes: true })) {
     const name = prefix + entry.name;
-    if (
-      /(^|\/)(?:\.env[^/]*|\.git|node_modules|src|docs|\.docs|CVs|api)(?:\/|$)/i.test(
-        name,
-      )
-    )
+    if (isPrivateDeployPath(name))
       throw new Error(`Source or private file in export: ${name}`);
     if (entry.isDirectory())
       await collect(join(directory, entry.name), `${name}/`);

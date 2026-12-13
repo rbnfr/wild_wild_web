@@ -7,6 +7,38 @@ on:
 permissions:
   contents: read
 jobs:
+  # PHPUnit for the accounts and pet API against a real MySQL server.
+  api:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: pets_test
+        ports: ["3306:3306"]
+        options: >-
+          --health-cmd "mysqladmin ping -h 127.0.0.1 -proot"
+          --health-interval 2s --health-timeout 5s --health-retries 30
+    env:
+      TEST_DB_DSN: mysql:host=127.0.0.1;port=3306;dbname=pets_test;charset=utf8mb4
+      TEST_DB_USER: root
+      TEST_DB_PASSWORD: root
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          extensions: pdo_mysql
+          tools: composer:v2
+          coverage: none
+      - run: composer install --no-interaction --working-dir=api
+      - run: vendor/bin/phpunit
+        working-directory: api
+      - run: composer audit --working-dir=api
   verify:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
@@ -30,6 +62,15 @@ jobs:
       - run: npm run typecheck
       - run: npm run format:check
       - run: npm test
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          tools: composer:v2
+          coverage: none
+      # Production PHP dependencies only; the export copies them to out/api/vendor.
+      - run: composer install --no-dev --no-interaction --classmap-authoritative --working-dir=api
+        env:
+          COMPOSER_VENDOR_DIR: vendor-prod
       - run: npm run package:static
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
@@ -44,6 +85,7 @@ jobs:
       - run: npm audit --omit=dev
   release:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/static-version'
+    needs: api
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
@@ -71,6 +113,16 @@ jobs:
         run: node scripts/release-static.mjs prepare
       - if: steps.release.outputs.skipped != 'true'
         run: npm run lint && npm run typecheck && npm run format:check && npm test
+      - if: steps.release.outputs.skipped != 'true'
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          tools: composer:v2
+          coverage: none
+      - if: steps.release.outputs.skipped != 'true'
+        run: composer install --no-dev --no-interaction --classmap-authoritative --working-dir=api
+        env:
+          COMPOSER_VENDOR_DIR: vendor-prod
       - if: steps.release.outputs.skipped != 'true'
         run: npm run build
       - if: steps.release.outputs.skipped != 'true'

@@ -261,5 +261,183 @@ export const en: Dictionary = {
     contactForm: "Contact form",
     email: "Email",
   },
+  account: {
+    nav: { signIn: "Sign in", account: "My account", pet: "My pet" },
+    pages: {
+      account: {
+        title: "Your account",
+        description:
+          "Sign in or create an account to adopt your pixel-art virtual pet.",
+      },
+      verify: {
+        title: "Confirm email",
+        description: "Confirm your email to activate the account.",
+      },
+      reset: {
+        title: "New password",
+        description: "Choose a new password for your account.",
+      },
+      pet: {
+        title: "Your pet",
+        description:
+          "Look after your pixel-art pet: feed it, play with it and dress it up.",
+      },
+    },
+    intro:
+      "Create an account to adopt a pixel-art dog or cat that keeps you company while you browse the site.",
+    tabs: { label: "Access", signIn: "Sign in", signUp: "Create account" },
+    fields: {
+      email: "Email",
+      password: "Password",
+      newPassword: "New password",
+      currentPassword: "Current password",
+      displayName: "Your name",
+      passwordHint:
+        "At least 10 characters. A phrase of a few words is easy to remember and hard to guess.",
+    },
+    consent: {
+      privacyBefore: "I have read the ",
+      privacyLink: "privacy policy",
+      privacyAfter: ".",
+      age: "I am 14 or older.",
+    },
+    actions: {
+      signIn: "Sign in",
+      signUp: "Create account",
+      forgot: "Forgot your password?",
+      sendReset: "Send link",
+      backToSignIn: "Back to sign in",
+      resend: "Resend confirmation email",
+      signOut: "Sign out",
+      save: "Save",
+      changePassword: "Change password",
+      deleteAccount: "Delete my account",
+      confirmDelete: "Delete permanently",
+      cancel: "Cancel",
+      setPassword: "Save password",
+      goToAccount: "Go to my account",
+    },
+    messages: {
+      checkEmail:
+        "Check your inbox: we sent you a link to confirm your email. It expires in 24 hours and may land in your spam folder.",
+      resetSent:
+        "If there is an account with that email, we sent you a link to choose a new password. It expires in one hour.",
+      resent:
+        "If the account is waiting for confirmation, we sent you another link.",
+      verifying: "Confirming your email…",
+      verified: "Email confirmed. You are now signed in.",
+      resetDone: "Password changed. You are signed in with the new one.",
+      saved: "Changes saved.",
+      passwordChanged:
+        "Password changed. Sessions on other devices have been signed out.",
+      deleted: "Your account and your pet have been deleted.",
+      signedOut: "You have signed out.",
+      loading: "Loading…",
+      deleteWarning:
+        "Your account and your pet will be deleted. This cannot be undone. Type your password to confirm.",
+    },
+    panel: {
+      greeting: "Hi, {name}",
+      since: "Account created on {date}",
+      profile: "Profile",
+      security: "Password",
+      danger: "Delete account",
+    },
+    errors: {
+      invalid_field: "Check the highlighted fields.",
+      emailInvalid: "Enter a valid email.",
+      nameRequired: "Enter your name (up to 40 characters).",
+      password_too_short: "The password needs at least 10 characters.",
+      privacyRequired:
+        "To create the account you must accept the privacy policy.",
+      ageRequired: "To create the account you must be 14 or older.",
+      bad_credentials: "The email or password is not correct.",
+      email_not_verified:
+        "You have not confirmed your email yet. Look for our message or ask us to send it again.",
+      invalid_token:
+        "This link has already been used or has expired. Ask for a new one.",
+      too_many_attempts:
+        "Too many attempts in a row. Try again in {minutes} min.",
+      not_signed_in: "Your session has ended. Sign in again.",
+      nothing_to_change: "There is nothing to save.",
+      unavailable: "The server cannot be reached right now. Try again later.",
+      server_error: "Something went wrong on the server. Try again later.",
+      missingToken:
+        "The link code is missing. Open the full link we sent you by email.",
+    },
+  },
+  pet: {
+    signedOut: "Sign in to adopt and look after your pixel-art pet.",
+    signInLink: "Sign in or create an account",
+    accountLink: "Account settings",
+    loading: "Looking for your pet…",
+    species: { dog: "Dog", cat: "Cat" },
+    stage: {
+      dog: { young: "Puppy", adult: "Adult" },
+      cat: { young: "Kitten", adult: "Adult" },
+    },
+    adopt: {
+      intro:
+        "Choose a dog or a cat, its breed and its name. It starts as a puppy or kitten and, with your care, grows up in about two weeks. Species and breed cannot be changed later.",
+      species: "Dog or cat?",
+      breed: "Breed",
+      preview: "Preview",
+      name: "Name",
+      nameHint: "Up to 24 characters. You can change it whenever you like.",
+      submit: "Adopt",
+      adopted: "{name} is your pet now! With your care, it will grow.",
+    },
+    mood: {
+      happy: "Looking happy.",
+      content: "Feeling fine.",
+      sad: "Needs your care: looking sad.",
+    },
+    stats: {
+      label: "How it is doing",
+      satiety: "Food",
+      happiness: "Mood",
+      energy: "Energy",
+    },
+    growth: {
+      label: "Growth",
+      young: "{points} of {total} points to grow up. Today: {today} of {max}.",
+      help: "It grows a point for every hour it is well cared for, up to {max} a day.",
+      adult: "Grown up since {date}.",
+    },
+    actions: {
+      label: "Care",
+      feed: "Feed",
+      play: "Play",
+      pet: "Pet",
+      rest: "Take a nap",
+      wait: "Again in {time}",
+    },
+    done: {
+      feed: "{name} enjoyed that meal.",
+      play: "{name} had a great time.",
+      pet: "{name} loves being petted.",
+      rest: "{name} had a good nap.",
+    },
+    wardrobe: {
+      title: "Customise",
+      places: { neck: "Neck", head: "Head", face: "Face" },
+      none: "Nothing",
+      colour: "Colour",
+      save: "Save changes",
+      saved: "Changes saved.",
+    },
+    walk: {
+      label: "Walk around the site",
+      hint: "Your pet walks along the bottom of the page while you browse.",
+      visit: "Visit {name}",
+      hide: "Hide {name}",
+    },
+    errors: {
+      cooldown: "{name} doesn't need that yet. Try again in {time}.",
+      too_tired: "{name} is too tired to play. Let it take a nap first.",
+      name: "Write a name (up to 24 characters).",
+      already_adopted: "You already have a pet.",
+    },
+  },
   legal,
 };

@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
+import { isPrivateDeployPath } from "../../scripts/deploy-files.mjs";
 import {
+  API_PRIVATE,
   buildCsp,
   buildHtaccess,
   cacheControl,
@@ -72,6 +74,53 @@ describe("static headers", () => {
     expect(htaccess).toContain("RedirectMatch 404 ^/\\.(?!well-known/)");
     expect(htaccess).toContain("expr=%{HTTPS} == 'on'");
     expect(htaccess).toContain(`Header set Link "${HTML_LINK_HEADER}"`);
+  });
+
+  it("routes /api to the PHP front controller and hides its internals", () => {
+    const htaccess = buildHtaccess(csp);
+    expect(htaccess).toContain("RewriteRule ^api(?:/.*)?$ api/index.php [L]");
+    expect(htaccess).toContain("RewriteRule ^api/index\\.php$ - [L]");
+    expect(htaccess).toContain("RewriteCond %{HTTP_HOST} ^www\\.(.+)$ [NC]");
+    expect(htaccess).toContain(
+      "RewriteRule ^ https://%1%{REQUEST_URI} [R=301,L]",
+    );
+    // The host redirect runs before the API rewrite.
+    expect(htaccess.indexOf("R=301")).toBeLessThan(
+      htaccess.indexOf("api/index.php [L]"),
+    );
+    expect(htaccess).toContain(`RedirectMatch 404 ${API_PRIVATE}`);
+    const internal = new RegExp(API_PRIVATE);
+    for (const path of [
+      "/api/lib/db.php",
+      "/api/migrations/001_schema_version.sql",
+      "/api/vendor/autoload.php",
+      "/api/vendor",
+    ])
+      expect(path).toMatch(internal);
+    for (const path of ["/api/me", "/api/auth/login", "/api/library"])
+      expect(path).not.toMatch(internal);
+  });
+
+  it("keeps secrets, sources and PHP dev tools out of the deployment", () => {
+    for (const path of [
+      ".env.local",
+      "src/app/page.tsx",
+      "api/tests/AuthTest.php",
+      "api/config.php",
+      "api/composer.json",
+      "api/phpunit.xml",
+      "api/vendor/phpunit/phpunit/src/Framework/TestCase.php",
+      "api/vendor-prod/autoload.php",
+    ])
+      expect(isPrivateDeployPath(path), path).toBe(true);
+    for (const path of [
+      "api/index.php",
+      "api/lib/db.php",
+      "api/vendor/autoload.php",
+      "api/vendor/phpmailer/phpmailer/src/PHPMailer.php",
+      "es/index.html",
+    ])
+      expect(isPrivateDeployPath(path), path).toBe(false);
   });
 
   it("moves pre-language URLs permanently to their Spanish page", () => {

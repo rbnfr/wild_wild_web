@@ -77,6 +77,9 @@ export function legacyRedirect(pathname) {
   return LEGACY_REDIRECTS[pathname.endsWith("/") ? pathname : `${pathname}/`];
 }
 
+// Folders of the PHP API that hold code and dependencies, not endpoints.
+export const API_PRIVATE = "^/api/(?:lib|migrations|vendor)(?:/|$)";
+
 export function cacheControl(pathname) {
   if (isImmutable(pathname)) return `public, max-age=${ONE_YEAR}, immutable`;
   return "no-cache";
@@ -100,6 +103,18 @@ RedirectMatch 404 ^/\\.(?!well-known/)
 ${Object.entries(LEGACY_REDIRECTS)
   .map(([from, to]) => `RedirectMatch 301 ^${from.slice(0, -1)}/?$ ${to}`)
   .join("\n")}
+# API internals are never served, even if rewriting were unavailable.
+RedirectMatch 404 ${API_PRIVATE}
+</IfModule>
+<IfModule mod_rewrite.c>
+RewriteEngine On
+# One host: www. redirects to the bare domain, so cookies, the canonical URL
+# and the Origin the API accepts are always the same.
+RewriteCond %{HTTP_HOST} ^www\\.(.+)$ [NC]
+RewriteRule ^ https://%1%{REQUEST_URI} [R=301,L]
+# Every /api/... request runs the PHP front controller, the API's only entry.
+RewriteRule ^api/index\\.php$ - [L]
+RewriteRule ^api(?:/.*)?$ api/index.php [L]
 </IfModule>
 <IfModule mod_mime.c>
 AddType image/avif .avif

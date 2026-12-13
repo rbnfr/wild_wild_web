@@ -12,5 +12,6 @@ export declare function securityHeaders(csp: string): Record<string, string>;
 export declare const HTML_LINK_HEADER: string;
 export declare const LEGACY_REDIRECTS: Record<string, string>;
 export declare function legacyRedirect(pathname: string): string | undefined;
+export declare const API_PRIVATE: string;
 export declare function cacheControl(pathname: string): string;
 export declare function buildHtaccess(csp: string): string;

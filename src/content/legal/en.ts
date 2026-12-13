@@ -43,6 +43,13 @@ export const legal: Dictionary["legal"] = {
         ],
       },
       {
+        title: "User accounts and virtual pet",
+        paragraphs: [
+          "Accounts are personal, free of charge and for people aged 14 or older. You are responsible for keeping your password safe and for what is done with your account.",
+          "The virtual pet is entertainment with no monetary value. The owner may change or withdraw the service, and suspend accounts used abusively or against these terms.",
+        ],
+      },
+      {
         title: "Applicable law",
         paragraphs: [
           "These terms are governed by Spanish law.",
@@ -54,7 +61,7 @@ export const legal: Dictionary["legal"] = {
   privacy: {
     title: "Privacy policy",
     description:
-      "How the data you send by email and the visit statistics are handled.",
+      "How the data you send by email, your account data and the visit statistics are handled.",
     sections: [
       { title: "Data controller", paragraphs: owner },
       {
@@ -62,6 +69,14 @@ export const legal: Dictionary["legal"] = {
         paragraphs: [
           "The contact form neither sends nor stores any data: it prepares a draft on your device. Only when you send the email from your own app is the data you include received (name, email, phone, organisation and message).",
           "It is used solely to answer your enquiry or proposal and, where applicable, to provide the service you request. It is never used for advertising.",
+        ],
+      },
+      {
+        title: "User account and virtual pet",
+        paragraphs: [
+          "If you create an account, your email, the name you choose, your password (stored only as an encrypted digest it cannot be recovered from), the sign-up date and your virtual pet's data are processed: species, breed, name, accessories and state. They are used only to give you access, send you the account emails (confirmation and password changes) and keep your pet. They are never used for advertising.",
+          "The legal basis is providing the service you ask for when you create the account (art. 6.1.b GDPR). To protect it from unauthorised access, sign-in attempts are counted for a short time, with the IP address or email irreversibly encrypted, and those records are deleted after 24 hours (legitimate interest, art. 6.1.f GDPR).",
+          "The data is kept while you keep the account. You can delete it at any time from “Your account”, and your pet is deleted with it. Accounts that are never confirmed are removed after 7 days. Accounts are for people aged 14 or older.",
         ],
       },
       {
@@ -107,6 +122,13 @@ export const legal: Dictionary["legal"] = {
         paragraphs: [
           "This site does not use its own or third-party cookies for analytics, advertising or personalisation. That is why no cookie banner is shown.",
           "Only technical cookies strictly necessary for the hosting to work might be used, which are exempt from consent under article 22.2 of the LSSI-CE.",
+        ],
+      },
+      {
+        title: "Account cookies",
+        paragraphs: [
+          "Only when you sign in to your account, two first-party technical cookies are set: “__Host-sid”, which keeps you signed in for 30 days or until you sign out, and “pet”, which holds no data and only tells the pages that a session is open so they can show your pet.",
+          "They are strictly necessary for the service you ask for and are exempt from consent under article 22.2 of the LSSI-CE. They are deleted when you sign out or delete the account.",
         ],
       },
       {

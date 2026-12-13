@@ -6,14 +6,24 @@ export const routes = {
   legalNotice: { es: "aviso-legal", en: "legal-notice" },
   privacy: { es: "privacidad", en: "privacy" },
   cookies: { es: "cookies", en: "cookies" },
+  // Account pages: rendered empty and filled in the browser from /api.
+  // Not indexed, and left out of the sitemap and llms.txt.
+  account: { es: "cuenta", en: "account" },
+  verify: { es: "verificar", en: "verify" },
+  reset: { es: "recuperar", en: "reset" },
+  pet: { es: "mascota", en: "pet" },
 } as const satisfies Record<string, Record<Locale, string>>;
 
 export type PageId = keyof typeof routes;
-export type LegalPageId = Exclude<PageId, "home">;
 export const pageIds = Object.keys(routes) as PageId[];
-export const legalPageIds = pageIds.filter(
-  (id): id is LegalPageId => id !== "home",
-);
+export const legalPageIds = ["legalNotice", "privacy", "cookies"] as const;
+export type LegalPageId = (typeof legalPageIds)[number];
+export const appPageIds = ["account", "verify", "reset", "pet"] as const;
+export type AppPageId = (typeof appPageIds)[number];
+// Pages for search engines, the sitemap and llms.txt.
+export const indexablePageIds: PageId[] = ["home", ...legalPageIds];
+export const isAppPage = (page: PageId): page is AppPageId =>
+  (appPageIds as readonly PageId[]).includes(page);
 
 export function href(lang: Locale, page: PageId = "home", hash = ""): string {
   const slug = routes[page][lang];

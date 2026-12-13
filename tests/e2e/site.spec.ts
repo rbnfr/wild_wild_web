@@ -3,12 +3,13 @@ import AxeBuilder from "@axe-core/playwright";
 import { getDictionary } from "../../src/content/dictionaries";
 import { site } from "../../src/content/site";
 import { locales } from "../../src/i18n/config";
-import { href, pageIds } from "../../src/i18n/routes";
+import { href, indexablePageIds } from "../../src/i18n/routes";
 
 const es = getDictionary("es");
 const en = getDictionary("en");
+// Pages for search engines; the account pages are tested on their own.
 const pages = locales.flatMap((lang) =>
-  pageIds.map((page) => ({ lang, page, path: href(lang, page) })),
+  indexablePageIds.map((page) => ({ lang, page, path: href(lang, page) })),
 );
 const paths = pages.map(({ path }) => path);
 const wcag = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
