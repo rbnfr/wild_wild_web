@@ -96,11 +96,11 @@ export function Header({
           ))}
           <a
             className="account-link"
-            href={href(lang, "account")}
+            href={href(lang, signedIn ? "pet" : "account")}
             onClick={closeMenu}
           >
             <UserIcon />
-            {signedIn ? accountLabels.account : accountLabels.signIn}
+            {signedIn ? accountLabels.pet : accountLabels.signIn}
           </a>
           <a className="button button-small" {...link("contact")}>
             {t.cta}

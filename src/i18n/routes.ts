@@ -11,13 +11,14 @@ export const routes = {
   account: { es: "cuenta", en: "account" },
   verify: { es: "verificar", en: "verify" },
   reset: { es: "recuperar", en: "reset" },
+  pet: { es: "mascota", en: "pet" },
 } as const satisfies Record<string, Record<Locale, string>>;
 
 export type PageId = keyof typeof routes;
 export const pageIds = Object.keys(routes) as PageId[];
 export const legalPageIds = ["legalNotice", "privacy", "cookies"] as const;
 export type LegalPageId = (typeof legalPageIds)[number];
-export const appPageIds = ["account", "verify", "reset"] as const;
+export const appPageIds = ["account", "verify", "reset", "pet"] as const;
 export type AppPageId = (typeof appPageIds)[number];
 // Pages for search engines, the sitemap and llms.txt.
 export const indexablePageIds: PageId[] = ["home", ...legalPageIds];

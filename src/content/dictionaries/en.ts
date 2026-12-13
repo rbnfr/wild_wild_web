@@ -262,7 +262,7 @@ export const en: Dictionary = {
     email: "Email",
   },
   account: {
-    nav: { signIn: "Sign in", account: "My account" },
+    nav: { signIn: "Sign in", account: "My account", pet: "My pet" },
     pages: {
       account: {
         title: "Your account",
@@ -276,6 +276,11 @@ export const en: Dictionary = {
       reset: {
         title: "New password",
         description: "Choose a new password for your account.",
+      },
+      pet: {
+        title: "Your pet",
+        description:
+          "Look after your pixel-art pet: feed it, play with it and dress it up.",
       },
     },
     intro:
@@ -359,6 +364,79 @@ export const en: Dictionary = {
       server_error: "Something went wrong on the server. Try again later.",
       missingToken:
         "The link code is missing. Open the full link we sent you by email.",
+    },
+  },
+  pet: {
+    signedOut: "Sign in to adopt and look after your pixel-art pet.",
+    signInLink: "Sign in or create an account",
+    accountLink: "Account settings",
+    loading: "Looking for your pet…",
+    species: { dog: "Dog", cat: "Cat" },
+    stage: {
+      dog: { young: "Puppy", adult: "Adult" },
+      cat: { young: "Kitten", adult: "Adult" },
+    },
+    adopt: {
+      intro:
+        "Choose a dog or a cat, its breed and its name. It starts as a puppy or kitten and, with your care, grows up in about two weeks. Species and breed cannot be changed later.",
+      species: "Dog or cat?",
+      breed: "Breed",
+      preview: "Preview",
+      name: "Name",
+      nameHint: "Up to 24 characters. You can change it whenever you like.",
+      submit: "Adopt",
+      adopted: "{name} is your pet now! With your care, it will grow.",
+    },
+    mood: {
+      happy: "Looking happy.",
+      content: "Feeling fine.",
+      sad: "Needs your care: looking sad.",
+    },
+    stats: {
+      label: "How it is doing",
+      satiety: "Food",
+      happiness: "Mood",
+      energy: "Energy",
+    },
+    growth: {
+      label: "Growth",
+      young: "{points} of {total} points to grow up. Today: {today} of {max}.",
+      help: "It grows a point for every hour it is well cared for, up to {max} a day.",
+      adult: "Grown up since {date}.",
+    },
+    actions: {
+      label: "Care",
+      feed: "Feed",
+      play: "Play",
+      pet: "Pet",
+      rest: "Take a nap",
+      wait: "Again in {time}",
+    },
+    done: {
+      feed: "{name} enjoyed that meal.",
+      play: "{name} had a great time.",
+      pet: "{name} loves being petted.",
+      rest: "{name} had a good nap.",
+    },
+    wardrobe: {
+      title: "Customise",
+      places: { neck: "Neck", head: "Head", face: "Face" },
+      none: "Nothing",
+      colour: "Colour",
+      save: "Save changes",
+      saved: "Changes saved.",
+    },
+    walk: {
+      label: "Walk around the site",
+      hint: "Your pet walks along the bottom of the page while you browse.",
+      visit: "Visit {name}",
+      hide: "Hide {name}",
+    },
+    errors: {
+      cooldown: "{name} doesn't need that yet. Try again in {time}.",
+      too_tired: "{name} is too tired to play. Let it take a nap first.",
+      name: "Write a name (up to 24 characters).",
+      already_adopted: "You already have a pet.",
     },
   },
   legal,

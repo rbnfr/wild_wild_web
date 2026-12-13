@@ -171,8 +171,9 @@ final class Pets
     public function show(Request $request): Response
     {
         $user = $this->sessions->requireUser($request);
-        $pet = $this->find((int) $user['id']) ?? throw new HttpError(404, 'no_pet');
-        return Response::json(['pet' => $this->publicPet($pet)]);
+        // No pet yet is an ordinary answer, not an error the browser logs.
+        $pet = $this->find((int) $user['id']);
+        return Response::json(['pet' => $pet === null ? null : $this->publicPet($pet)]);
     }
 
     public function adopt(Request $request): Response

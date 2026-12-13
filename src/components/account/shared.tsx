@@ -36,7 +36,8 @@ export function errorNotice(
       tone: "error",
       text: t.errors[fieldMessages[field as keyof typeof fieldMessages]],
     };
-  return { tone: "error", text: t.errors[error] ?? t.errors.server_error };
+  const text = (t.errors as Record<string, string>)[error];
+  return { tone: "error", text: text ?? t.errors.server_error };
 }
 
 export function StatusMessage({ notice }: { notice: Notice }) {

@@ -270,7 +270,7 @@ export const es = {
     email: "Correo electrónico",
   },
   account: {
-    nav: { signIn: "Entrar", account: "Mi cuenta" },
+    nav: { signIn: "Entrar", account: "Mi cuenta", pet: "Mi mascota" },
     pages: {
       account: {
         title: "Tu cuenta",
@@ -284,6 +284,11 @@ export const es = {
       reset: {
         title: "Nueva contraseña",
         description: "Elige una contraseña nueva para tu cuenta.",
+      },
+      pet: {
+        title: "Tu mascota",
+        description:
+          "Cuida de tu mascota pixelada: dale de comer, juega con ella y vístela.",
       },
     },
     intro:
@@ -369,6 +374,82 @@ export const es = {
         "Algo ha fallado en el servidor. Inténtalo de nuevo más tarde.",
       missingToken:
         "Falta el código del enlace. Abre el enlace completo que te enviamos por email.",
+    },
+  },
+  pet: {
+    signedOut:
+      "Entra en tu cuenta para adoptar y cuidar a tu mascota pixelada.",
+    signInLink: "Entrar o crear cuenta",
+    accountLink: "Ajustes de la cuenta",
+    loading: "Buscando a tu mascota…",
+    species: { dog: "Perro", cat: "Gato" },
+    stage: {
+      dog: { young: "Cachorro", adult: "Adulto" },
+      cat: { young: "Gatito", adult: "Adulto" },
+    },
+    adopt: {
+      intro:
+        "Elige un perro o un gato, su raza y su nombre. Empezará siendo un cachorro y, con tus cuidados, se hará adulto en unas dos semanas. La especie y la raza no se pueden cambiar después.",
+      species: "¿Perro o gato?",
+      breed: "Raza",
+      preview: "Vista previa",
+      name: "Nombre",
+      nameHint: "Hasta 24 caracteres. Podrás cambiarlo cuando quieras.",
+      submit: "Adoptar",
+      adopted: "¡{name} ya es tu mascota! Con tus cuidados, crecerá.",
+    },
+    mood: {
+      happy: "Se le ve feliz.",
+      content: "Está a gusto.",
+      sad: "Necesita tus cuidados: se le ve triste.",
+    },
+    stats: {
+      label: "Cómo está",
+      satiety: "Comida",
+      happiness: "Ánimo",
+      energy: "Energía",
+    },
+    growth: {
+      label: "Crecimiento",
+      young:
+        "{points} de {total} puntos para hacerse adulto. Hoy: {today} de {max}.",
+      help: "Crece un punto por cada hora que está bien cuidado, hasta {max} al día.",
+      adult: "Es adulto desde el {date}.",
+    },
+    actions: {
+      label: "Cuidados",
+      feed: "Dar de comer",
+      play: "Jugar",
+      pet: "Acariciar",
+      rest: "Echar la siesta",
+      wait: "Otra vez en {time}",
+    },
+    done: {
+      feed: "{name} ha comido con ganas.",
+      play: "{name} se lo ha pasado en grande.",
+      pet: "A {name} le encantan tus caricias.",
+      rest: "{name} ha dormido una buena siesta.",
+    },
+    wardrobe: {
+      title: "Personalizar",
+      places: { neck: "Cuello", head: "Cabeza", face: "Cara" },
+      none: "Nada",
+      colour: "Color",
+      save: "Guardar cambios",
+      saved: "Cambios guardados.",
+    },
+    walk: {
+      label: "Que pasee por la web",
+      hint: "Tu mascota camina por la parte de abajo de la página mientras navegas.",
+      visit: "Visitar a {name}",
+      hide: "Ocultar a {name}",
+    },
+    errors: {
+      cooldown: "{name} aún no lo necesita. Prueba en {time}.",
+      too_tired:
+        "{name} no tiene energía para jugar. Déjale echar la siesta antes.",
+      name: "Escribe un nombre (hasta 24 caracteres).",
+      already_adopted: "Ya tienes una mascota.",
     },
   },
   legal,

@@ -53,7 +53,7 @@ final class PetTest extends ApiTestCase
 
     public function testAdoptOnce(): void
     {
-        $this->assertSame('no_pet', $this->call('GET', '/api/pet')->body['error']);
+        $this->assertSame(['pet' => null], $this->call('GET', '/api/pet')->body);
         $this->assertStatus(422, $this->adopt('cat', 'labrador'));
         $this->assertStatus(422, $this->adopt('hamster', 'siamese'));
         $this->assertStatus(422, $this->adopt(name: "Mi\u{0007}so"));

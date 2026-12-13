@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState, type FormEvent } from "react";
 import type { Locale } from "@/i18n/config";
+import { href } from "@/i18n/routes";
 import { api, type ApiUser } from "@/lib/account/api";
 import { notifySessionChange, useSignedIn } from "@/lib/account/session-store";
 import {
@@ -336,6 +337,9 @@ function AccountPanel({
         {t.panel.greeting.replace("{name}", user.displayName)}
         <span>{t.panel.since.replace("{date}", created)}</span>
       </p>
+      <a className="button" href={href(lang, "pet")}>
+        {t.nav.pet}
+      </a>
       <StatusMessage notice={notice} />
 
       <section aria-labelledby="account-profile">

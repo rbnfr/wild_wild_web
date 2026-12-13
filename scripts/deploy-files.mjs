@@ -16,9 +16,11 @@ export const REQUIRED_DEPLOY_FILES = [
   "es/cuenta/index.html",
   "es/verificar/index.html",
   "es/recuperar/index.html",
+  "es/mascota/index.html",
   "en/account/index.html",
   "en/verify/index.html",
   "en/reset/index.html",
+  "en/pet/index.html",
   "robots.txt",
   "sitemap.xml",
   // Accounts and pet API (PHP). vendor is the --no-dev install (vendor-prod).

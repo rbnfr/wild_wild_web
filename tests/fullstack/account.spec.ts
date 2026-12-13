@@ -53,7 +53,7 @@ test("an account is created, confirmed by email, used and deleted", async ({
   await expect(status(page)).toHaveText(t.messages.verified);
   // The token leaves the address bar once read.
   expect(new URL(page.url()).hash).toBe("");
-  await expect(accountLink(page, t.nav.account)).toBeVisible();
+  await expect(accountLink(page, t.nav.pet)).toBeVisible();
 
   await page.getByRole("link", { name: t.actions.goToAccount }).click();
   await expect(page.locator(".account-greeting")).toContainText("Hola, Luna");
@@ -81,7 +81,7 @@ test("an account is created, confirmed by email, used and deleted", async ({
   await page.reload();
   await expect(page.locator(".account-greeting")).toContainText("Kira");
   await page.goto("/es/");
-  await expect(accountLink(page, t.nav.account)).toBeVisible();
+  await expect(accountLink(page, t.nav.pet)).toBeVisible();
 
   await page.goto("/es/cuenta/");
   await page.getByRole("button", { name: t.actions.deleteAccount }).click();

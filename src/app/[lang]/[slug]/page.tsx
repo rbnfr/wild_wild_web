@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { AccountPage } from "@/components/account/account-page";
 import { ResetPage, VerifyPage } from "@/components/account/token-pages";
 import { LegalPage } from "@/components/legal-page";
+import { PetPage } from "@/components/pet/pet-page";
 import { getDictionary } from "@/content/dictionaries";
 import { hasLocale } from "@/i18n/config";
 import {
@@ -73,6 +74,15 @@ export default async function Page({ params }: PageProps<"/[lang]/[slug]">) {
       return <VerifyPage t={t.account} accountHref={accountHref} />;
     case "reset":
       return <ResetPage t={t.account} accountHref={accountHref} />;
+    case "pet":
+      return (
+        <PetPage
+          lang={lang}
+          t={t.pet}
+          account={t.account}
+          accountHref={accountHref}
+        />
+      );
     default:
       return <LegalPage lang={lang} page={page} t={t} />;
   }

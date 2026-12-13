@@ -19,6 +19,10 @@ export type ApiErrorCode =
   | "too_many_attempts"
   | "not_signed_in"
   | "nothing_to_change"
+  | "no_pet"
+  | "already_adopted"
+  | "cooldown"
+  | "too_tired"
   | "unavailable"
   | "server_error";
 
