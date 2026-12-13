@@ -108,6 +108,10 @@ RedirectMatch 404 ${API_PRIVATE}
 </IfModule>
 <IfModule mod_rewrite.c>
 RewriteEngine On
+# One host: www. redirects to the bare domain, so cookies, the canonical URL
+# and the Origin the API accepts are always the same.
+RewriteCond %{HTTP_HOST} ^www\\.(.+)$ [NC]
+RewriteRule ^ https://%1%{REQUEST_URI} [R=301,L]
 # Every /api/... request runs the PHP front controller, the API's only entry.
 RewriteRule ^api/index\\.php$ - [L]
 RewriteRule ^api(?:/.*)?$ api/index.php [L]

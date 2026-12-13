@@ -80,6 +80,14 @@ describe("static headers", () => {
     const htaccess = buildHtaccess(csp);
     expect(htaccess).toContain("RewriteRule ^api(?:/.*)?$ api/index.php [L]");
     expect(htaccess).toContain("RewriteRule ^api/index\\.php$ - [L]");
+    expect(htaccess).toContain("RewriteCond %{HTTP_HOST} ^www\\.(.+)$ [NC]");
+    expect(htaccess).toContain(
+      "RewriteRule ^ https://%1%{REQUEST_URI} [R=301,L]",
+    );
+    // The host redirect runs before the API rewrite.
+    expect(htaccess.indexOf("R=301")).toBeLessThan(
+      htaccess.indexOf("api/index.php [L]"),
+    );
     expect(htaccess).toContain(`RedirectMatch 404 ${API_PRIVATE}`);
     const internal = new RegExp(API_PRIVATE);
     for (const path of [
