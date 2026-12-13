@@ -35,10 +35,15 @@ for (const lang of locales)
         "content",
         "noindex, nofollow",
       );
-      if (pageId !== "account")
+      if (pageId === "verify" || pageId === "reset")
         await expect(page.locator(".form-status[role=alert]")).toHaveText(
           t.errors.missingToken,
         );
+      // Without a session the pet page only invites the visitor to sign in.
+      if (pageId === "pet")
+        await expect(
+          page.getByRole("link", { name: getDictionary(lang).pet.signInLink }),
+        ).toHaveAttribute("href", href(lang, "account"));
       const result = await new AxeBuilder({ page }).withTags(wcag).analyze();
       expect(result.violations).toEqual([]);
       expect(apiCalls).toEqual([]);

@@ -540,6 +540,8 @@ function Customise({
   const [busy, setBusy] = useState(false);
   const [invalidName, setInvalidName] = useState(false);
   const walkId = useId();
+  // Shown at once; put back if the change cannot be saved.
+  const [walking, setWalking] = useState(!pet.walkHidden);
 
   const wear = (
     place: AccessoryPlace,
@@ -561,7 +563,7 @@ function Customise({
     if (result.ok) {
       onUpdate(result.data.pet);
       setNotice({ tone: "info", text: message });
-      return;
+      return true;
     }
     setInvalidName(result.field === "name");
     setNotice(
@@ -569,6 +571,12 @@ function Customise({
         ? { tone: "error", text: t.errors.name }
         : errorNotice(account, result),
     );
+    return false;
+  }
+
+  async function toggleWalk(on: boolean) {
+    setWalking(on);
+    if (!(await save({ walkHidden: !on }, t.wardrobe.saved))) setWalking(!on);
   }
 
   function submit(event: FormEvent<HTMLFormElement>) {
@@ -653,12 +661,10 @@ function Customise({
         <input
           id={walkId}
           type="checkbox"
-          checked={!pet.walkHidden}
+          checked={walking}
           disabled={busy}
           aria-describedby={`${walkId}-hint`}
-          onChange={(event) =>
-            save({ walkHidden: !event.target.checked }, t.wardrobe.saved)
-          }
+          onChange={(event) => toggleWalk(event.target.checked)}
         />
         <label htmlFor={walkId}>{t.walk.label}</label>
         <span id={`${walkId}-hint`} className="field-help">

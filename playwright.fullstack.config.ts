@@ -5,6 +5,7 @@ import { defineConfig, devices } from "@playwright/test";
 //   npm run api:up && npm run api:vendor && npm run build && npm run test:fullstack
 export default defineConfig({
   testDir: "./tests/fullstack",
+  globalSetup: "./tests/fullstack/global-setup.ts",
   fullyParallel: false,
   workers: 1,
   timeout: 60_000,

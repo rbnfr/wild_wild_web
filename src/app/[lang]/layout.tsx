@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
 import { Analytics } from "@/components/analytics";
+import { PetWalker } from "@/components/pet/pet-walker";
 import { site } from "@/content/site";
 import { getDictionary } from "@/content/dictionaries";
 import { hasLocale, localeDetails, locales } from "@/i18n/config";
@@ -80,6 +81,7 @@ export default async function RootLayout({
           {children}
         </main>
         <Footer lang={lang} t={t} />
+        <PetWalker t={t.pet.walk} petHref={href(lang, "pet")} />
         <Analytics />
       </body>
     </html>
