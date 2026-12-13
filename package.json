@@ -15,6 +15,7 @@
     "format:check": "prettier --check src tests scripts *.json *.ts *.mjs README.md",
     "test": "vitest run",
     "test:e2e": "playwright test",
+    "test:fullstack": "playwright test -c playwright.fullstack.config.ts",
     "preview": "node scripts/preview-static.mjs",
     "package:static": "npm run build && node scripts/package-static.mjs",
     "predev": "node scripts/prepare-images.mjs",

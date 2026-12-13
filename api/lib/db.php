@@ -35,7 +35,7 @@ final class Database
         if (self::current($pdo) >= $latest) {
             return $latest;
         }
-        $locked = $pdo->query("SELECT GET_LOCK('" . self::LOCK . "', 10)")->fetchColumn();
+        $locked = self::scalar($pdo, "SELECT GET_LOCK('" . self::LOCK . "', 10)");
         if ((int) $locked !== 1) {
             throw new \RuntimeException('Could not lock the schema for migration');
         }
@@ -57,13 +57,22 @@ final class Database
             }
             return $current;
         } finally {
-            $pdo->query("SELECT RELEASE_LOCK('" . self::LOCK . "')");
+            self::scalar($pdo, "SELECT RELEASE_LOCK('" . self::LOCK . "')");
         }
     }
 
     private static function current(PDO $pdo): int
     {
-        return (int) ($pdo->query('SELECT MAX(version) FROM schema_version')->fetchColumn() ?: 0);
+        return (int) (self::scalar($pdo, 'SELECT MAX(version) FROM schema_version') ?: 0);
+    }
+
+    /** One value, with the result set closed so the connection is free again. */
+    private static function scalar(PDO $pdo, string $sql): mixed
+    {
+        $statement = $pdo->query($sql);
+        $value = $statement->fetchColumn();
+        $statement->closeCursor();
+        return $value;
     }
 
     /** @return list<string> */

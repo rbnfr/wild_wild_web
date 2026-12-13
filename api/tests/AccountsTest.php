@@ -56,13 +56,15 @@ final class AccountsTest extends ApiTestCase
         $this->assertSame('Luna', $verified->body['user']['displayName']);
         $this->assertArrayHasKey('__Host-sid', $this->jar);
         $this->assertSame('1', $this->jar['pet']);
-        $this->assertStatus(400, $this->call('POST', '/api/auth/verify', ['token' => $token]), 'single use');
-
         $cookie = $this->app->cookies[0];
+        $this->assertSame('__Host-sid', $cookie['name']);
         $this->assertTrue($cookie['options']['httponly']);
         $this->assertTrue($cookie['options']['secure']);
+        $this->assertSame('/', $cookie['options']['path']);
         $this->assertSame('Lax', $cookie['options']['samesite']);
         $this->assertFalse($this->app->cookies[1]['options']['httponly'], 'the hint cookie is readable');
+
+        $this->assertStatus(400, $this->call('POST', '/api/auth/verify', ['token' => $token]), 'single use');
 
         $me = $this->call('GET', '/api/me');
         $this->assertStatus(200, $me);

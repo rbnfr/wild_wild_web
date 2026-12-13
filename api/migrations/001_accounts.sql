@@ -1,5 +1,7 @@
 -- Accounts, their sessions, one-time email tokens and rate-limit counters.
-CREATE TABLE users (
+-- IF NOT EXISTS: MySQL commits DDL at once, so a file that failed halfway
+-- can be run again on the next request.
+CREATE TABLE IF NOT EXISTS users (
   id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   email VARCHAR(254) NOT NULL,
   password_hash VARCHAR(255) NOT NULL,
@@ -11,7 +13,7 @@ CREATE TABLE users (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- The cookie holds a random token; only its SHA-256 is stored.
-CREATE TABLE sessions (
+CREATE TABLE IF NOT EXISTS sessions (
   token_hash BINARY(32) NOT NULL PRIMARY KEY,
   user_id INT UNSIGNED NOT NULL,
   created_at INT UNSIGNED NOT NULL,
@@ -22,7 +24,7 @@ CREATE TABLE sessions (
 ) ENGINE=InnoDB;
 
 -- Email verification and password reset links. Single use, short lived.
-CREATE TABLE email_tokens (
+CREATE TABLE IF NOT EXISTS email_tokens (
   token_hash BINARY(32) NOT NULL PRIMARY KEY,
   user_id INT UNSIGNED NOT NULL,
   purpose ENUM('verify', 'reset') NOT NULL,
@@ -32,7 +34,7 @@ CREATE TABLE email_tokens (
 ) ENGINE=InnoDB;
 
 -- Attempt counters per action and key (a hashed IP address or email).
-CREATE TABLE rate_limits (
+CREATE TABLE IF NOT EXISTS rate_limits (
   bucket BINARY(32) NOT NULL PRIMARY KEY,
   hits INT UNSIGNED NOT NULL,
   window_start INT UNSIGNED NOT NULL,
