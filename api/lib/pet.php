@@ -145,12 +145,12 @@ final class Pets
     public const NAME_MAX = 24;
     /** Kept in step with src/lib/pet/breeds.ts (a unit test checks it). */
     public const BREEDS = [
-        'dog' => ['labrador', 'german-shepherd', 'beagle', 'border-collie', 'chihuahua', 'galgo'],
-        'cat' => ['european-shorthair', 'siamese', 'persian', 'maine-coon', 'bengal', 'british-shorthair'],
+        'dog' => ['labrador', 'german-shepherd', 'beagle', 'border-collie', 'chihuahua', 'galgo', 'corgi', 'husky', 'dalmatian'],
+        'cat' => ['european-shorthair', 'siamese', 'persian', 'maine-coon', 'bengal', 'british-shorthair', 'ragdoll', 'russian-blue', 'turkish-van'],
     ];
     /** Accessory kind => where it is worn; one per place. Mirrors src/lib/pet/accessories.ts. */
-    public const ACCESSORIES = ['collar' => 'neck', 'bandana' => 'neck', 'bow' => 'head', 'hat' => 'head', 'glasses' => 'face'];
-    public const COLOURS = ['red', 'blue', 'green', 'yellow', 'pink', 'purple', 'black'];
+    public const ACCESSORIES = ['collar' => 'neck', 'bandana' => 'neck', 'scarf' => 'neck', 'bowtie' => 'neck', 'bow' => 'head', 'hat' => 'head', 'crown' => 'head', 'flower' => 'head', 'beanie' => 'head', 'glasses' => 'face', 'shades' => 'face', 'monocle' => 'face'];
+    public const COLOURS = ['red', 'blue', 'green', 'yellow', 'pink', 'purple', 'black', 'mint', 'orange', 'ivory'];
 
     private readonly Sessions $sessions;
 
