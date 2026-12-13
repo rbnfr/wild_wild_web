@@ -15,4 +15,5 @@ require_once __DIR__ . '/session.php';
 require_once __DIR__ . '/ratelimit.php';
 require_once __DIR__ . '/emails.php';
 require_once __DIR__ . '/accounts.php';
+require_once __DIR__ . '/pet.php';
 require_once __DIR__ . '/routes.php';

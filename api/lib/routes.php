@@ -11,4 +11,5 @@ function registerRoutes(App $app): void
         return Response::json(['ok' => true]);
     });
     Accounts::register($app);
+    Pets::register($app);
 }
