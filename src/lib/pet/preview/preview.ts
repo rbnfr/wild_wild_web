@@ -21,7 +21,7 @@ import {
 } from "../index";
 
 const state = {
-  scale: 4,
+  scale: 2,
   stages: new Set<Stage>(STAGES),
   choice: {} as Partial<Record<AccessoryKind, AccessoryColour>>,
 };
@@ -31,6 +31,7 @@ interface Cell {
   options: SpriteOptions;
   animation: AnimationName;
   scale: number;
+  sheet: ReturnType<typeof getSpriteSheet>;
 }
 let cells: Cell[] = [];
 
@@ -71,7 +72,13 @@ function sprite(options: SpriteOptions, animation: AnimationName): Node {
     "aria-label",
     `${options.breed} ${options.stage} ${animation}`,
   );
-  cells.push({ canvas, options, animation, scale: state.scale });
+  cells.push({
+    canvas,
+    options,
+    animation,
+    scale: state.scale,
+    sheet: getSpriteSheet(options),
+  });
   return element("td", {}, canvas);
 }
 
@@ -232,14 +239,15 @@ function build(): void {
 }
 
 /** Every breed walking to and fro, flipping at each end, like the page walker. */
+const walkers = BREED_IDS.map((breed, i) =>
+  getSpriteSheet(optionsFor(breed, i % 3 === 2 ? "young" : "adult")),
+);
 function drawWalker(context: CanvasRenderingContext2D, elapsed: number) {
   const { canvas } = context;
   context.clearRect(0, 0, canvas.width, canvas.height);
-  BREED_IDS.forEach((breed, i) => {
-    const sheet = getSpriteSheet(
-      optionsFor(breed, i % 3 === 2 ? "young" : "adult"),
-    );
-    const scale = 3;
+  BREED_IDS.forEach((_, i) => {
+    const sheet = walkers[i]!;
+    const scale = 1;
     const size = sheet.frameSize * scale;
     const span = canvas.width - size;
     const speed = 0.035 + (i % 4) * 0.008;
@@ -272,7 +280,7 @@ const tick = (now: number) => {
     const context = cell.canvas.getContext("2d");
     if (!context) continue;
     context.clearRect(0, 0, cell.canvas.width, cell.canvas.height);
-    const sheet = getSpriteSheet(cell.options);
+    const sheet = cell.sheet;
     const frame = frameAt(cell.animation, elapsed);
     drawFrame(context, sheet, cell.animation, frame, 0, 0, cell.scale);
   }

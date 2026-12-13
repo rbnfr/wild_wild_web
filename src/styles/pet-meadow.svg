@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 80" shape-rendering="crispEdges">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#b3dcff"/>
+      <stop offset=".7" stop-color="#effaff"/>
+    </linearGradient>
+    <g id="cloud">
+      <path fill="#fff" d="M0 9V7h4V4h5V1h3V0h9v2h3v3h6v2h3v2z"/>
+      <path fill="#e1f4ff" d="M0 9h33v1H0zm4-1h8V7H4zm19-3h2v2h-2z"/>
+    </g>
+    <g id="shrub">
+      <path fill="#64b4ac" d="M0 13V8h2V5h3V2h3V0h6v2h3v4h3V4h5v2h2v4h2v3z"/>
+      <path fill="#98d7af" d="M1 8V6h3V3h4V1h5v2h3v3h-5V4H7v2H5v2zm19 0V6h4v2z"/>
+      <path fill="#438f94" d="M8 13v-3h2V8h3v2h2v2h5v-2h3V9h2v4z"/>
+    </g>
+    <g id="daisy">
+      <path fill="#479780" d="M2 3h1v5H2zm1 3h2V5H3zM0 4h2v1H0z"/>
+      <path fill="#fff" d="M1 0h3v1h1v2H4v1H1V3H0V1h1z"/>
+      <path fill="#ffb632" d="M2 1h1v2H2z"/>
+    </g>
+    <g id="grass" fill="#6bbe8f">
+      <path d="M0 0h1v2H0zm2-1h1v3H2zm2 2h2v1H4z"/>
+    </g>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h192v80H0z"/>
+  <use href="#cloud" x="16" y="12"/><use href="#cloud" x="124" y="19"/>
+  <use href="#cloud" x="55" y="28"/><use href="#cloud" x="178" y="6"/>
+  <path fill="#aed8e6" d="M0 35h13v3h10v3h12v3h12v2h26v-2h20v-3h9v-3h14v2h8v4h17v4h51v20H0z"/>
+  <path fill="#85cbbd" d="M0 52h15v-3h12v-2h13v2h15v3h11v3h48v-3h12v-3h9v-3h10v-4h14v-3h23v2h10v26H0z"/>
+  <use href="#shrub" x="-4" y="45"/><use href="#shrub" x="18" y="49"/><use href="#shrub" x="39" y="51"/>
+  <use href="#shrub" x="127" y="52"/><use href="#shrub" x="152" y="48"/><use href="#shrub" x="174" y="44"/>
+  <path fill="#bce59c" d="M0 57h22v2h18v2h25v1h64v-1h23v-2h19v-2h21v23H0z"/>
+  <path fill="#d2efa9" d="M0 64h36v1h36v-2h50v1h35v-1h35v17H0z"/>
+  <path fill="#b4e29a" d="M0 75h25v1h23v1h87v-2h37v-2h20v7H0z"/>
+  <use href="#grass" x="30" y="65"/><use href="#grass" x="56" y="72"/><use href="#grass" x="12" y="74"/>
+  <use href="#grass" x="66" y="64"/><use href="#grass" x="130" y="68"/><use href="#grass" x="163" y="65"/><use href="#grass" x="177" y="73"/>
+  <use href="#daisy" x="15" y="56"/><use href="#daisy" x="21" y="60"/><use href="#daisy" x="45" y="64"/>
+  <use href="#daisy" x="62" y="69"/><use href="#daisy" x="138" y="64"/><use href="#daisy" x="144" y="67"/><use href="#daisy" x="174" y="59"/>
+</svg>

@@ -1,10 +1,7 @@
-import type { EarPose, TailPose } from "./art/types";
-import type { CoatRegion } from "./regions";
 import type {
   Build,
   BreedPalette,
   CoatPattern,
-  ColourSlot,
   EarType,
   Face,
   Species,
@@ -18,6 +15,9 @@ export const DOG_BREEDS = [
   "border-collie",
   "chihuahua",
   "galgo",
+  "corgi",
+  "husky",
+  "dalmatian",
 ] as const;
 export const CAT_BREEDS = [
   "european-shorthair",
@@ -26,6 +26,9 @@ export const CAT_BREEDS = [
   "maine-coon",
   "bengal",
   "british-shorthair",
+  "ragdoll",
+  "russian-blue",
+  "turkish-van",
 ] as const;
 
 export type DogBreedId = (typeof DOG_BREEDS)[number];
@@ -51,13 +54,6 @@ export interface Breed {
   readonly build: Build;
   /** "flat" shortens the muzzle (brachycephalic cats). */
   readonly face: Face;
-  /**
-   * How the breed always holds its ears or tail, whatever the animation says:
-   * a galgo's folded rose ears and low tail.
-   */
-  readonly carriage?: { readonly ears?: EarPose; readonly tail?: TailPose };
-  /** Regions that take a different slot than the pattern gives them. */
-  readonly markings?: Partial<Record<CoatRegion, ColourSlot>>;
 }
 
 const pink = "#e57b8c";
@@ -83,7 +79,6 @@ export const BREEDS: Record<BreedId, Breed> = {
     scale: 1,
     build: "normal",
     face: "normal",
-    markings: { m: "secondary", c: "secondary", u: "secondary", r: "accent" },
   },
   "german-shepherd": {
     id: "german-shepherd",
@@ -105,17 +100,6 @@ export const BREEDS: Record<BreedId, Breed> = {
     scale: 1.1,
     build: "normal",
     face: "normal",
-    markings: {
-      s: "secondary",
-      m: "secondary",
-      r: "secondary",
-      x: "secondary",
-      y: "secondary",
-      c: "accent",
-      u: "accent",
-      l: "accent",
-      f: "base",
-    },
   },
   beagle: {
     id: "beagle",
@@ -137,7 +121,6 @@ export const BREEDS: Record<BreedId, Breed> = {
     scale: 0.9,
     build: "normal",
     face: "normal",
-    markings: { s: "accent", x: "accent" },
   },
   "border-collie": {
     id: "border-collie",
@@ -180,7 +163,6 @@ export const BREEDS: Record<BreedId, Breed> = {
     scale: 0.7,
     build: "normal",
     face: "normal",
-    markings: { l: "base", m: "base" },
   },
   galgo: {
     id: "galgo",
@@ -202,8 +184,69 @@ export const BREEDS: Record<BreedId, Breed> = {
     scale: 1.15,
     build: "lean",
     face: "normal",
-    carriage: { ears: "back", tail: "down" },
-    markings: { m: "base" },
+  },
+  corgi: {
+    id: "corgi",
+    species: "dog",
+    names: { es: "Corgi", en: "Corgi" },
+    palette: {
+      outline: "#60351f",
+      base: "#e29442",
+      secondary: "#fff2dc",
+      accent: "#c6672b",
+      eyes: "#75401f",
+      nose: "#392431",
+      tongue: "#e57b8c",
+    },
+    ears: "large",
+    tail: "curled",
+    pattern: "bicolour",
+    longFur: false,
+    scale: 0.9,
+    build: "short",
+    face: "normal",
+  },
+  husky: {
+    id: "husky",
+    species: "dog",
+    names: { es: "Husky siberiano", en: "Siberian Husky" },
+    palette: {
+      outline: "#272337",
+      base: "#596279",
+      secondary: "#fffaf0",
+      accent: "#8998b4",
+      eyes: "#63c9fa",
+      nose: "#272333",
+      tongue: "#e57b8c",
+    },
+    ears: "erect",
+    tail: "bushy",
+    pattern: "bicolour",
+    longFur: true,
+    scale: 1.1,
+    build: "normal",
+    face: "normal",
+  },
+  dalmatian: {
+    id: "dalmatian",
+    species: "dog",
+    names: { es: "Dálmata", en: "Dalmatian" },
+    palette: {
+      outline: "#302c3c",
+      base: "#fffaf3",
+      secondary: "#292638",
+      accent: "#ddd9e7",
+      eyes: "#845328",
+      nose: "#24202c",
+      tongue: "#e57b8c",
+    },
+    ears: "floppy",
+    tail: "straight",
+    pattern: "spotted",
+    longFur: false,
+    scale: 1.1,
+    build: "normal",
+    face: "normal",
   },
   "european-shorthair": {
     id: "european-shorthair",
@@ -328,6 +371,69 @@ export const BREEDS: Record<BreedId, Breed> = {
     pattern: "solid",
     longFur: false,
     scale: 1.1,
+    build: "normal",
+    face: "normal",
+  },
+  ragdoll: {
+    id: "ragdoll",
+    species: "cat",
+    names: { es: "Ragdoll", en: "Ragdoll" },
+    palette: {
+      outline: "#4e3540",
+      base: "#fff6e8",
+      secondary: "#976f64",
+      accent: "#efe0d6",
+      eyes: "#479df2",
+      nose: "#e38291",
+      tongue: "#e57b8c",
+    },
+    ears: "erect",
+    tail: "bushy",
+    pattern: "points",
+    longFur: true,
+    scale: 1.1,
+    build: "normal",
+    face: "normal",
+  },
+  "russian-blue": {
+    id: "russian-blue",
+    species: "cat",
+    names: { es: "Azul ruso", en: "Russian Blue" },
+    palette: {
+      outline: "#29314a",
+      base: "#7289ad",
+      secondary: "#526382",
+      accent: "#a6c5dc",
+      eyes: "#70da8d",
+      nose: "#43364e",
+      tongue: "#e57b8c",
+    },
+    ears: "large",
+    tail: "straight",
+    pattern: "solid",
+    longFur: false,
+    scale: 0.95,
+    build: "lean",
+    face: "normal",
+  },
+  "turkish-van": {
+    id: "turkish-van",
+    species: "cat",
+    names: { es: "Van turco", en: "Turkish Van" },
+    palette: {
+      outline: "#693b2c",
+      base: "#fff7ed",
+      secondary: "#d37439",
+      accent: "#efb35d",
+      eyes: "#e4a633",
+      nose: "#ec8994",
+      tongue: "#e57b8c",
+    },
+    ears: "erect",
+    tail: "bushy",
+    pattern: "solid",
+    longFur: true,
+    scale: 1,
     build: "normal",
     face: "normal",
   },

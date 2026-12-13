@@ -12,7 +12,7 @@ import { PetSprite } from "./pet-sprite";
 
 // Screen pixels per art pixel while walking: small enough to stay out of the
 // way, big enough to recognise the breed.
-const WALK_SCALE = 3;
+const WALK_SCALE = 1;
 const trimSlash = (path: string) => path.replace(/\/+$/, "");
 
 /**
@@ -80,18 +80,19 @@ function Walker({
       Math.max(0, document.documentElement.clientWidth - size - 48);
     // With reduced motion it sits still in the corner.
     let x = reduced ? maxX() : Math.random() * maxX();
+    let target = x;
     const place = () => {
       body.style.transform = `translateX(${Math.round(x)}px)`;
     };
     place();
     const onResize = () => {
       x = Math.min(x, maxX());
+      target = Math.min(target, maxX());
       place();
     };
     window.addEventListener("resize", onResize);
     if (reduced) return () => window.removeEventListener("resize", onResize);
 
-    let target = x;
     let last = 0;
     let request = 0;
     let timer = 0;

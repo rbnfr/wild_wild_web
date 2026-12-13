@@ -1,6 +1,7 @@
 "use client";
 import {
   useEffect,
+  type ReactNode,
   useId,
   useState,
   type CSSProperties,
@@ -11,6 +12,7 @@ import type { Locale } from "@/i18n/config";
 import { api } from "@/lib/account/api";
 import { notifySessionChange, useSignedIn } from "@/lib/account/session-store";
 import {
+  FRAME_DURATIONS,
   ACCESSORIES,
   ACCESSORY_COLOURS,
   ACCESSORY_COLOUR_NAMES,
@@ -45,6 +47,7 @@ import {
   type AccountTexts,
   type Notice,
 } from "@/components/account/shared";
+import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import { PetSprite } from "./pet-sprite";
 
 type PetTexts = Dictionary["pet"];
@@ -52,14 +55,52 @@ type Loaded = { pet: ApiPet | null; at: number };
 
 // Screen pixels per art pixel for a medium breed; small breeds come out a
 // step smaller, big ones a step bigger.
-const STAGE_SCALE = 7;
-const CARD_SCALE = 3;
+const STAGE_SCALE = 4;
+const CARD_SCALE = 2;
 const REACTIONS: Record<CareAction, AnimationName> = {
   feed: "eat",
   play: "play",
-  pet: "sit",
+  pet: "cuddle",
   rest: "sleep",
 };
+
+const tricks = ["paw", "jump", "chase", "brush"] as const;
+type Trick = (typeof tricks)[number] | "cuddle";
+function Stage({
+  t,
+  children,
+}: {
+  t: PetTexts;
+  children: (paused: boolean) => ReactNode;
+}) {
+  const reduced = useReducedMotion();
+  const [paused, setPaused] = useState(false);
+  const title = paused ? t.tricks.resume : t.tricks.pause;
+  return (
+    <div className="pet-stage">
+      {children(paused)}
+      {!reduced && (
+        <button
+          type="button"
+          className="pet-pause"
+          aria-label={title}
+          title={title}
+          onClick={() => setPaused(!paused)}
+        >
+          <svg
+            aria-hidden="true"
+            width="16"
+            height="16"
+            viewBox="0 0 16 16"
+            fill="currentColor"
+          >
+            <path d={paused ? "M3 1L15 8L3 15Z" : "M3 2h4v12H3zM9 2h4v12H9z"} />
+          </svg>
+        </button>
+      )}
+    </div>
+  );
+}
 
 /**
  * /mascota: adopt a pet, then look after it. Like the account page, it is
@@ -225,8 +266,8 @@ function AdoptForm({
                   animation="sit"
                   still
                   scale={CARD_SCALE}
-                  width={56}
-                  height={52}
+                  width={96}
+                  height={96}
                 />
                 <span>{t.species[option]}</span>
               </label>
@@ -250,8 +291,8 @@ function AdoptForm({
                   animation="sit"
                   still
                   scale={CARD_SCALE}
-                  width={56}
-                  height={52}
+                  width={96}
+                  height={96}
                 />
                 <span>{option.names[lang]}</span>
               </label>
@@ -259,15 +300,18 @@ function AdoptForm({
           </div>
         </fieldset>
         <figure className="pet-preview">
-          <div className="pet-stage">
-            <PetSprite
-              look={look}
-              animation="walk"
-              scale={pixelScale(BREEDS[breed], STAGE_SCALE)}
-              width={240}
-              height={160}
-            />
-          </div>
+          <Stage t={t}>
+            {(paused) => (
+              <PetSprite
+                still={paused}
+                look={look}
+                animation="walk"
+                scale={pixelScale(BREEDS[breed], STAGE_SCALE)}
+                width={240}
+                height={240}
+              />
+            )}
+          </Stage>
           <figcaption>
             {t.adopt.preview}: {BREEDS[breed].names[lang]} ·{" "}
             {t.stage[species].young}
@@ -312,7 +356,21 @@ function PetSpace({
 }) {
   const [now, setNow] = useState(0);
   const [busy, setBusy] = useState(false);
-  const [reaction, setReaction] = useState<AnimationName | null>(null);
+  const [reaction, setReaction] = useState<{
+    animation: AnimationName;
+    message?: string;
+    id: number;
+  } | null>(null);
+  function reactTo(animation: AnimationName, message?: string) {
+    setReaction((previous) => ({
+      animation,
+      message,
+      id: (previous?.id ?? 0) + 1,
+    }));
+  }
+  function trick(name: Trick) {
+    reactTo(name, fill(t.tricks.reaction[name], { name: pet.name }));
+  }
   const [wardrobe, setWardrobe] = useState(() => wornByPlace(pet.accessories));
   const breedName = BREEDS[pet.breed].names[lang];
   const stageName = t.stage[pet.species][pet.stage];
@@ -324,7 +382,12 @@ function PetSpace({
   }, []);
   useEffect(() => {
     if (!reaction) return;
-    const timer = setTimeout(() => setReaction(null), 2600);
+    const durations: readonly number[] = FRAME_DURATIONS[reaction.animation];
+    const loop = durations.reduce((time, ms) => time + ms, 0);
+    const timer = setTimeout(
+      () => setReaction(null),
+      loop < 2000 ? loop * 2 : loop,
+    );
     return () => clearTimeout(timer);
   }, [reaction]);
 
@@ -339,7 +402,7 @@ function PetSpace({
     });
     setBusy(false);
     if (result.ok) {
-      setReaction(REACTIONS[action]);
+      reactTo(REACTIONS[action]);
       return onUpdate(
         result.data.pet,
         fill(t.done[action], { name: result.data.pet.name }),
@@ -376,15 +439,37 @@ function PetSpace({
   return (
     <div className="pet-space">
       <section className="pet-hero" aria-label={pet.name}>
-        <div className="pet-stage is-large">
-          <PetSprite
-            look={look}
-            animation={reaction ?? idle}
-            scale={pixelScale(BREEDS[pet.breed], STAGE_SCALE)}
-            width={260}
-            height={200}
-            label={`${pet.name}: ${breedName}, ${stageName.toLowerCase()}`}
-          />
+        <Stage t={t}>
+          {(paused) => (
+            <>
+              <PetSprite
+                key={reaction?.id ?? 0}
+                still={paused}
+                look={look}
+                animation={reaction?.animation ?? idle}
+                scale={pixelScale(BREEDS[pet.breed], STAGE_SCALE)}
+                width={280}
+                height={280}
+                label={`${pet.name}: ${breedName}, ${stageName.toLowerCase()}`}
+              />
+              <button
+                type="button"
+                className="pet-touch"
+                aria-label={fill(t.tricks.touch, { name: pet.name })}
+                onClick={() => trick("cuddle")}
+              />
+            </>
+          )}
+        </Stage>
+        <p className="pet-hint" role="status">
+          {reaction?.message ?? fill(t.tricks.hint, { name: pet.name })}
+        </p>
+        <div className="pet-tricks" role="group" aria-label={t.tricks.label}>
+          {tricks.map((name) => (
+            <button type="button" key={name} onClick={() => trick(name)}>
+              {t.tricks[name]}
+            </button>
+          ))}
         </div>
         <p className="pet-summary">
           {breedName} · {stageName}
@@ -588,75 +673,90 @@ function Customise({
   return (
     <section aria-labelledby="pet-customise" className="pet-panel">
       <h2 id="pet-customise">{t.wardrobe.title}</h2>
-      <form className="account-form" onSubmit={submit}>
-        <Field
-          label={t.adopt.name}
-          name="name"
-          defaultValue={pet.name}
-          required
-          maxLength={PET_NAME_MAX}
-          autoComplete="off"
-          invalid={invalidName}
-        />
-        {ACCESSORY_PLACES.map((place) => {
-          const worn = wardrobe[place];
-          return (
-            <fieldset key={place} className="pet-wear">
-              <legend>{t.wardrobe.places[place]}</legend>
-              <div className="form-field">
-                <select
-                  aria-label={t.wardrobe.places[place]}
-                  value={worn?.kind ?? ""}
-                  onChange={(event) =>
-                    wear(place, event.target.value as AccessoryKind | "")
-                  }
-                >
-                  <option value="">{t.wardrobe.none}</option>
-                  {kindsFor(place).map((kind) => (
-                    <option key={kind} value={kind}>
-                      {ACCESSORIES[kind].names[lang]}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              {worn && (
-                <div
-                  className="pet-swatches"
-                  role="radiogroup"
-                  aria-label={`${t.wardrobe.colour}: ${ACCESSORIES[worn.kind].names[lang]}`}
-                >
-                  {ACCESSORY_COLOUR_NAMES.map((colour) => (
-                    <label
-                      key={colour}
-                      className="pet-swatch"
-                      style={
-                        {
-                          "--swatch": ACCESSORY_COLOURS[colour].main,
-                        } as CSSProperties
-                      }
-                    >
-                      <input
-                        type="radio"
-                        name={`colour-${place}`}
-                        value={colour}
-                        checked={worn.colour === colour}
-                        onChange={() => wear(place, worn.kind, colour)}
-                      />
-                      <span className="visually-hidden">
-                        {ACCESSORY_COLOURS[colour][lang]}
-                      </span>
-                    </label>
-                  ))}
+      <div className="pet-fitting">
+        <figure className="pet-mirror">
+          <PetSprite
+            look={{ ...pet, accessories: wornList(wardrobe) }}
+            animation="idle"
+            still
+            width={168}
+            height={168}
+            scale={3}
+          />
+          <figcaption>
+            {fill(t.wardrobe.preview, { name: pet.name })}
+          </figcaption>
+        </figure>
+        <form className="account-form" onSubmit={submit}>
+          <Field
+            label={t.adopt.name}
+            name="name"
+            defaultValue={pet.name}
+            required
+            maxLength={PET_NAME_MAX}
+            autoComplete="off"
+            invalid={invalidName}
+          />
+          {ACCESSORY_PLACES.map((place) => {
+            const worn = wardrobe[place];
+            return (
+              <fieldset key={place} className="pet-wear">
+                <legend>{t.wardrobe.places[place]}</legend>
+                <div className="form-field">
+                  <select
+                    aria-label={t.wardrobe.places[place]}
+                    value={worn?.kind ?? ""}
+                    onChange={(event) =>
+                      wear(place, event.target.value as AccessoryKind | "")
+                    }
+                  >
+                    <option value="">{t.wardrobe.none}</option>
+                    {kindsFor(place).map((kind) => (
+                      <option key={kind} value={kind}>
+                        {ACCESSORIES[kind].names[lang]}
+                      </option>
+                    ))}
+                  </select>
                 </div>
-              )}
-            </fieldset>
-          );
-        })}
-        <StatusMessage notice={notice} />
-        <button className="button submit-button" disabled={busy}>
-          {t.wardrobe.save}
-        </button>
-      </form>
+                {worn && (
+                  <div
+                    className="pet-swatches"
+                    role="radiogroup"
+                    aria-label={`${t.wardrobe.colour}: ${ACCESSORIES[worn.kind].names[lang]}`}
+                  >
+                    {ACCESSORY_COLOUR_NAMES.map((colour) => (
+                      <label
+                        key={colour}
+                        className="pet-swatch"
+                        style={
+                          {
+                            "--swatch": ACCESSORY_COLOURS[colour].main,
+                          } as CSSProperties
+                        }
+                      >
+                        <input
+                          type="radio"
+                          name={`colour-${place}`}
+                          value={colour}
+                          checked={worn.colour === colour}
+                          onChange={() => wear(place, worn.kind, colour)}
+                        />
+                        <span className="visually-hidden">
+                          {ACCESSORY_COLOURS[colour][lang]}
+                        </span>
+                      </label>
+                    ))}
+                  </div>
+                )}
+              </fieldset>
+            );
+          })}
+          <StatusMessage notice={notice} />
+          <button className="button submit-button" disabled={busy}>
+            {t.wardrobe.save}
+          </button>
+        </form>
+      </div>
       <div className="checkbox-line pet-walk-setting">
         <input
           id={walkId}

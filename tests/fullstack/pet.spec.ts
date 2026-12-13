@@ -36,6 +36,8 @@ test("a pet is adopted, cared for, dressed and walks the site", async ({
   await expect(page).toHaveURL(/\/es\/mascota\/$/);
 
   await page.getByText(t.species.cat, { exact: true }).click();
+  await page.getByText("Ragdoll", { exact: true }).click();
+  await expect(page.locator(".pet-preview")).toContainText("Ragdoll");
   await page.getByText("Siamés", { exact: true }).click();
   await page.getByLabel(t.adopt.name).fill("Miso");
   let result = await new AxeBuilder({ page }).withTags(wcag).analyze();
@@ -49,6 +51,19 @@ test("a pet is adopted, cared for, dressed and walks the site", async ({
     page.getByRole("progressbar", { name: t.stats.satiety }),
   ).toHaveAttribute("value", "80");
 
+  await page.getByRole("button", { name: "Dar mimos a Miso" }).click();
+  await expect(page.locator(".pet-hint")).toHaveText(
+    "Miso se acurruca contigo.",
+  );
+  for (const name of ["jump", "brush", "chase", "paw"] as const) {
+    await page.getByRole("button", { name: t.tricks[name] }).press("Enter");
+    await expect(page.locator(".pet-hint")).toHaveText(
+      t.tricks.reaction[name].replace("{name}", "Miso"),
+    );
+  }
+  await expect(
+    page.getByRole("progressbar", { name: t.stats.happiness }),
+  ).toHaveAttribute("value", "80");
   const feed = page.getByRole("button", { name: t.actions.feed });
   await feed.click();
   await expect(status(page).first()).toHaveText("Miso ha comido con ganas.");
@@ -60,8 +75,18 @@ test("a pet is adopted, cared for, dressed and walks the site", async ({
 
   await page
     .getByRole("combobox", { name: t.wardrobe.places.head })
-    .selectOption("hat");
+    .selectOption("crown");
   await page.getByRole("radio", { name: "Azul" }).check();
+  await page
+    .getByRole("combobox", { name: t.wardrobe.places.neck })
+    .selectOption("scarf");
+  await page
+    .getByRole("radiogroup", { name: "Color: Bufanda" })
+    .getByRole("radio", { name: "Menta" })
+    .check();
+  await page
+    .getByRole("combobox", { name: t.wardrobe.places.face })
+    .selectOption("monocle");
   await page.getByRole("button", { name: t.wardrobe.save }).click();
   await expect(page.getByText(t.wardrobe.saved)).toBeVisible();
   // No walker on the pet's own page.
@@ -81,6 +106,27 @@ test("a pet is adopted, cared for, dressed and walks the site", async ({
   // The pet page brings it back.
   await walkSetting(page).goto();
   await expect(walkSetting(page).box).not.toBeChecked();
+  for (const [place, kind] of [
+    ["head", "crown"],
+    ["neck", "scarf"],
+    ["face", "monocle"],
+  ] as const) {
+    await expect(
+      page.getByRole("combobox", { name: t.wardrobe.places[place] }),
+    ).toHaveValue(kind);
+  }
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.getByRole("button", { name: t.tricks.pause }).click();
+  await expect(
+    page.getByRole("button", { name: t.tricks.resume }),
+  ).toBeVisible();
+  await page.setViewportSize({ width: 360, height: 740 });
+  await expect(page.locator(".pet-mirror canvas")).toBeVisible();
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(360);
+  await page.setViewportSize({ width: 1280, height: 840 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await walkSetting(page).box.check();
   await expect(page.getByText(t.wardrobe.saved)).toBeVisible();
   await page.goto("/es/");
