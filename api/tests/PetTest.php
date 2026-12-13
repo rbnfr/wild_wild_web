@@ -73,6 +73,32 @@ final class PetTest extends ApiTestCase
         $this->assertSame('siamese', $this->pet()['breed']);
     }
 
+    public static function newBreeds(): iterable
+    {
+        foreach (['corgi', 'husky', 'dalmatian'] as $breed) {
+            yield $breed => ['dog', $breed];
+        }
+        foreach (['ragdoll', 'russian-blue', 'turkish-van'] as $breed) {
+            yield $breed => ['cat', $breed];
+        }
+    }
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('newBreeds')]
+    public function testNewBreedAndOutfit(string $species, string $breed): void
+    {
+        $this->assertStatus(422, $this->adopt($species === 'dog' ? 'cat' : 'dog', $breed));
+        $this->assertStatus(201, $this->adopt($species, $breed));
+        $outfit = [
+            ['kind' => 'crown', 'colour' => 'mint'],
+            ['kind' => 'bowtie', 'colour' => 'orange'],
+            ['kind' => 'monocle', 'colour' => 'ivory'],
+        ];
+        $this->assertStatus(200, $this->call('PATCH', '/api/pet', ['accessories' => $outfit]));
+        $pet = $this->pet();
+        $this->assertSame($breed, $pet['breed']);
+        $this->assertSame($outfit, $pet['accessories']);
+    }
+
     public function testNeedsFallWithTimeButNeverBelowTheFloor(): void
     {
         $this->adopt();
@@ -184,7 +210,7 @@ final class PetTest extends ApiTestCase
 
         foreach ([
             [['kind' => 'collar', 'colour' => 'red'], ['kind' => 'bandana', 'colour' => 'blue']],
-            [['kind' => 'crown', 'colour' => 'red']],
+            [['kind' => 'unknown', 'colour' => 'red']],
             [['kind' => 'hat', 'colour' => 'gold']],
             ['hat'],
             ['kind' => 'hat', 'colour' => 'red'],

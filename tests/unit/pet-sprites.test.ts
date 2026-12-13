@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { ART } from "@/lib/pet/art";
-import type { PartArt } from "@/lib/pet/art/types";
+import { pose } from "@/lib/pet/art/pose";
+import { fabric } from "@/lib/pet/art/pixels";
+import { frameColours } from "@/lib/pet/compose";
 import {
   ACCESSORIES,
   ACCESSORY_COLOUR_NAMES,
@@ -11,7 +12,6 @@ import {
   BREED_IDS,
   FRAME_DURATIONS,
   SHEET_COLUMNS,
-  SPECIES,
   SPRITE_SIZE,
   STAGES,
   breedsOf,
@@ -22,89 +22,21 @@ import {
   spriteKey,
   type Accessory,
 } from "@/lib/pet";
-import { ACCESSORY_CODES, REGION_CODES } from "@/lib/pet/regions";
 import { PALETTE_SLOTS } from "@/lib/pet/types";
 
 const hex = /^#[0-9a-f]{6}$/;
 
-const expectGrid = (
-  grid: readonly string[],
-  codes: ReadonlySet<string>,
-  size?: number,
-) => {
-  expect(grid.length).toBeGreaterThan(0);
-  const width = grid[0]!.length;
-  for (const row of grid) {
-    expect(row.length).toBe(size ?? width);
-    for (const code of row)
-      expect(codes.has(code), `code "${code}"`).toBe(true);
+it("uses recognised inks in each accessory", () => {
+  for (const item of Object.values(ACCESSORIES)) {
+    expect(item.grid.length).toBeGreaterThan(0);
+    for (const row of item.grid) expect(row).toMatch(/^[.oadhwgb]+$/);
   }
-  if (size) expect(grid.length).toBe(size);
-};
-
-const expectAnchorInside = (part: PartArt) => {
-  expect(part.anchor.y).toBeGreaterThanOrEqual(0);
-  expect(part.anchor.y).toBeLessThan(part.grid.length);
-  expect(part.anchor.x).toBeGreaterThanOrEqual(0);
-  expect(part.anchor.x).toBeLessThan(part.grid[0]!.length);
-};
-
-describe.each(SPECIES)("%s art", (species) => {
-  describe.each(STAGES)("%s", (stage) => {
-    const art = ART[species][stage];
-
-    it("has the stage's sprite size", () => {
-      expect(art.size).toBe(SPRITE_SIZE[stage]);
-    });
-
-    it("draws every frame of every animation at full size with valid codes", () => {
-      for (const animation of ANIMATION_NAMES) {
-        expect(art.frames[animation]).toHaveLength(ANIMATIONS[animation]);
-        for (const frame of art.frames[animation]) {
-          expectGrid(frame.body, REGION_CODES, art.size);
-          for (const poses of Object.values(art.tails))
-            expect(poses).toHaveProperty(frame.tail.pose);
-        }
-      }
-    });
-
-    it("keeps the head, its points and its parts consistent", () => {
-      expectGrid(art.head.grid, REGION_CODES);
-      for (const point of [
-        art.head.ear,
-        art.head.eye,
-        art.head.crown,
-        art.head.neck,
-      ]) {
-        expect(art.head.grid[point.y]?.[point.x]).toBeDefined();
-      }
-      expect(art.head.grid[art.head.eye.y]![art.head.eye.x]).toBe("e");
-      for (const poses of Object.values(art.ears))
-        for (const part of Object.values(poses)) {
-          expectGrid(part.grid, REGION_CODES);
-          expectAnchorInside(part);
-        }
-      for (const poses of Object.values(art.tails))
-        for (const part of Object.values(poses)) {
-          expectGrid(part.grid, REGION_CODES);
-          expectAnchorInside(part);
-        }
-    });
-
-    it("draws every accessory for the stage", () => {
-      for (const kind of ACCESSORY_KINDS) {
-        const part = ACCESSORIES[kind].art[stage];
-        expectGrid(part.grid, ACCESSORY_CODES);
-        expectAnchorInside(part);
-      }
-    });
-  });
 });
 
 describe("breeds", () => {
-  it("has six dogs and six cats with Spanish and English names", () => {
-    expect(breedsOf("dog")).toHaveLength(6);
-    expect(breedsOf("cat")).toHaveLength(6);
+  it("has nine dogs and nine cats with Spanish and English names", () => {
+    expect(breedsOf("dog")).toHaveLength(9);
+    expect(breedsOf("cat")).toHaveLength(9);
     for (const id of BREED_IDS) {
       const breed = BREEDS[id];
       expect(breed.id).toBe(id);
@@ -125,11 +57,17 @@ describe("breeds", () => {
         ]);
   });
 
-  it("only uses ears its species is drawn with", () => {
-    for (const id of BREED_IDS) {
-      const breed = BREEDS[id];
-      for (const stage of STAGES)
-        expect(ART[breed.species][stage].ears[breed.ears]).toBeDefined();
+  it("draws distinct silhouettes and coats in both stages", () => {
+    for (const stage of STAGES) {
+      const looks = BREED_IDS.map((breed) => {
+        const options = { breed, species: BREEDS[breed].species, stage };
+        const palette = frameColours(options);
+        return Array.from(
+          composeFrame(options, "idle", 0).pixels,
+          (index) => palette[index],
+        ).join();
+      });
+      expect(new Set(looks).size).toBe(BREED_IDS.length);
     }
   });
 
@@ -164,36 +102,47 @@ describe("composition", () => {
               expect(composed.pixels).toHaveLength(composed.size ** 2);
               const used = new Set(composed.pixels);
               expect(used.has(PALETTE_SLOTS.indexOf("outline"))).toBe(true);
-              const blinking =
-                ART[species][stage].frames[animation][frame]!.face === "blink";
+              const blinking = pose(
+                BREEDS[breed],
+                stage,
+                animation,
+                frame,
+              ).closed;
               if (!accessories.length && !blinking)
                 expect(used.has(PALETTE_SLOTS.indexOf("eyes"))).toBe(true);
-              // Accessories use indices past the palette and accessory inks.
-              const max = 10 + accessories.length * 2;
-              for (const index of used) expect(index).toBeLessThanOrEqual(max);
+              const colours = frameColours({
+                species,
+                breed,
+                stage,
+                accessories,
+              });
+              expect(Math.max(...used)).toBeLessThan(colours.length);
             }
     });
   });
 
-  it("shows each accessory somewhere on the sprite", () => {
-    for (const kind of ACCESSORY_KINDS) {
-      const options = {
-        species: "dog" as const,
-        breed: "labrador" as const,
-        stage: "adult" as const,
-      };
-      const bare = composeFrame(options, "idle", 0).pixels;
-      const dressed = composeFrame(
-        { ...options, accessories: [{ kind, colour: "red" }] },
-        "idle",
-        0,
-      ).pixels;
-      expect(
-        dressed.some((index) => index >= 11),
-        kind,
-      ).toBe(true);
-      expect(dressed).not.toEqual(bare);
-    }
+  it("shows each accessory in both stages throughout the walk", () => {
+    for (const stage of STAGES)
+      for (let frame = 0; frame < ANIMATIONS.walk; frame++) {
+        for (const kind of ACCESSORY_KINDS) {
+          const options = {
+            species: "dog" as const,
+            breed: "labrador" as const,
+            stage,
+          };
+          const bare = composeFrame(options, "walk", frame).pixels;
+          const dressed = composeFrame(
+            { ...options, accessories: [{ kind, colour: "red" }] },
+            "walk",
+            frame,
+          ).pixels;
+          expect(
+            dressed.some((index) => index >= fabric),
+            kind,
+          ).toBe(true);
+          expect(dressed).not.toEqual(bare);
+        }
+      }
   });
 
   it("keeps one accessory per place, the last one given", () => {
@@ -233,9 +182,9 @@ describe("composition", () => {
       breed: "beagle",
       stage: "young",
     });
-    expect(sheet.frameSize).toBe(16);
-    expect(sheet.width).toBe(16 * SHEET_COLUMNS);
-    expect(sheet.height).toBe(16 * ANIMATION_NAMES.length);
+    expect(sheet.frameSize).toBe(SPRITE_SIZE.young);
+    expect(sheet.width).toBe(SPRITE_SIZE.young * SHEET_COLUMNS);
+    expect(sheet.height).toBe(SPRITE_SIZE.young * ANIMATION_NAMES.length);
     expect(sheet.rgba).toHaveLength(sheet.width * sheet.height * 4);
   });
 
@@ -274,8 +223,21 @@ describe("timing", () => {
   it("picks frames by elapsed time and loops", () => {
     expect(frameAt("walk", 0)).toBe(0);
     expect(frameAt("walk", 150)).toBe(1);
-    expect(frameAt("walk", 560 + 290)).toBe(2);
-    expect(frameAt("idle", 1500)).toBe(1);
-    expect(frameAt("sit", 123456)).toBe(0);
+    for (const animation of ANIMATION_NAMES) {
+      const sequence = new Set<string>();
+      let elapsed = 0;
+      FRAME_DURATIONS[animation].forEach((ms, frame) => {
+        expect(frameAt(animation, elapsed)).toBe(frame);
+        elapsed += ms;
+        const { pixels } = composeFrame(
+          { species: "cat", breed: "ragdoll", stage: "young" },
+          animation,
+          frame,
+        );
+        sequence.add(pixels.join());
+      });
+      expect(frameAt(animation, elapsed)).toBe(0);
+      expect(sequence.size, animation).toBeGreaterThan(2);
+    }
   });
 });

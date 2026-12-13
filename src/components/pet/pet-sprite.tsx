@@ -3,6 +3,8 @@ import { useEffect, useRef } from "react";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import {
   drawFrame,
+  drawStill,
+  SPRITE_SIZE,
   frameAt,
   getSpriteSheet,
   spriteKey,
@@ -14,7 +16,7 @@ import {
  * A pet drawn on a canvas, `scale` CSS pixels per art pixel, standing on the
  * bottom edge and centred. Animates with requestAnimationFrame (which the
  * browser stops in background tabs) and only repaints when the frame
- * changes. With reduced motion, or `still`, it shows the first frame only.
+ * changes. With reduced motion, or `still`, it shows one representative frame.
  */
 export function PetSprite({
   look,
@@ -54,19 +56,26 @@ export function PetSprite({
     const ratio = window.devicePixelRatio || 1;
     canvas.width = Math.round(width * ratio);
     canvas.height = Math.round(height * ratio);
-    const sheet = getSpriteSheet(lookRef.current);
-    const pixel = Math.max(1, Math.round(scale * ratio));
-    const drawn = sheet.frameSize * pixel;
+    const size = SPRITE_SIZE[lookRef.current.stage];
+    const pixel = Math.max(
+      1,
+      Math.min(
+        Math.round(scale * ratio),
+        Math.floor(Math.min(canvas.width, canvas.height) / size),
+      ),
+    );
+    const drawn = size * pixel;
     const x = Math.round((canvas.width - drawn) / 2);
     const y = canvas.height - drawn;
+    if (still || reduced) {
+      drawStill(context, lookRef.current, animation, x, y, pixel, flip);
+      return;
+    }
+    const sheet = getSpriteSheet(lookRef.current);
     const paint = (frame: number) => {
       context.clearRect(0, 0, canvas.width, canvas.height);
       drawFrame(context, sheet, animation, frame, x, y, pixel, flip);
     };
-    if (still || reduced) {
-      paint(0);
-      return;
-    }
     const start = performance.now();
     let shown = -1;
     let request = 0;

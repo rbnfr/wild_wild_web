@@ -46,6 +46,7 @@ export {
 export {
   clearSpriteCache,
   drawFrame,
+  drawStill,
   frameAt,
   getSpriteSheet,
   spriteKey,

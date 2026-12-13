@@ -1,12 +1,16 @@
-import type { PartArt } from "./art/types";
-import type { Stage } from "./types";
-
 export const ACCESSORY_KINDS = [
   "collar",
   "bandana",
+  "scarf",
+  "bowtie",
   "bow",
   "hat",
+  "crown",
+  "flower",
+  "beanie",
   "glasses",
+  "shades",
+  "monocle",
 ] as const;
 export type AccessoryKind = (typeof ACCESSORY_KINDS)[number];
 
@@ -21,6 +25,9 @@ export const ACCESSORY_COLOURS = {
   pink: { main: "#f07aa8", dark: "#b8487a", es: "Rosa", en: "Pink" },
   purple: { main: "#8a5cd0", dark: "#5a3596", es: "Morado", en: "Purple" },
   black: { main: "#2c3038", dark: "#15181d", es: "Negro", en: "Black" },
+  mint: { main: "#49cbb9", dark: "#177e82", es: "Menta", en: "Mint" },
+  orange: { main: "#fe893e", dark: "#ba4928", es: "Naranja", en: "Orange" },
+  ivory: { main: "#fff1ca", dark: "#c68e58", es: "Marfil", en: "Ivory" },
 } as const;
 export type AccessoryColour = keyof typeof ACCESSORY_COLOURS;
 export const ACCESSORY_COLOUR_NAMES = Object.keys(
@@ -32,92 +39,175 @@ export interface Accessory {
   readonly colour: AccessoryColour;
 }
 
-/** Fixed colours an accessory grid may use besides its own. */
-export const ACCESSORY_INK = {
-  outline: "#1b2230",
-  light: "#ffffff",
-  glass: "#bfe0ff",
-} as const;
-
-/**
- * Accessory art. Each grid uses: `o` outline, `a` main colour, `d` darker
- * main colour, `w` white, `g` glass. The anchor pixel lands on the head
- * point named by `point`, so accessories follow the head in every frame.
- */
+/** Each grid is relative to the centre of the head, at eye level.
+ * a/d/h are fabric, shadow and highlight. o ink, w shine, g gold, b lens.
+ * Both stages share the same eye spacing and accessory anchors. */
 interface AccessoryArt {
-  readonly place: AccessoryPlace;
-  readonly point: "neck" | "crown" | "eye";
-  readonly names: { readonly es: string; readonly en: string };
-  readonly art: Record<Stage, PartArt>;
+  place: AccessoryPlace;
+  names: { es: string; en: string };
+  x: number;
+  y: number;
+  grid: readonly string[];
+}
+
+function piece(
+  place: AccessoryPlace,
+  es: string,
+  en: string,
+  x: number,
+  y: number,
+  grid: string[],
+): AccessoryArt {
+  return { place, names: { es, en }, x, y, grid };
 }
 
 export const ACCESSORIES: Record<AccessoryKind, AccessoryArt> = {
-  collar: {
-    place: "neck",
-    point: "neck",
-    names: { es: "Collar", en: "Collar" },
-    art: {
-      young: { grid: ["ad.", "add", ".dw"], anchor: { x: 0, y: 0 } },
-      adult: {
-        grid: ["aa...", "dada.", "..daa", "...dw"],
-        anchor: { x: 0, y: 0 },
-      },
-    },
-  },
-  bandana: {
-    place: "neck",
-    point: "neck",
-    names: { es: "Pañuelo", en: "Bandana" },
-    art: {
-      young: {
-        grid: ["oaao", ".ada", ".oao", "..o."],
-        anchor: { x: 0, y: 0 },
-      },
-      adult: {
-        grid: ["oaaao.", ".aawao", ".oaaad", "..oaad", "...oao", "....o."],
-        anchor: { x: 0, y: 0 },
-      },
-    },
-  },
-  bow: {
-    place: "head",
-    point: "crown",
-    names: { es: "Lazo", en: "Bow" },
-    art: {
-      young: { grid: ["o.o", "ada", "o.o"], anchor: { x: 1, y: 2 } },
-      adult: {
-        grid: [".o.o.", "oaoao", "oadao", "oaoao", ".o.o."],
-        anchor: { x: 2, y: 3 },
-      },
-    },
-  },
-  hat: {
-    place: "head",
-    point: "crown",
-    names: { es: "Sombrero", en: "Hat" },
-    art: {
-      young: {
-        grid: [".ooo.", ".aaa.", "odddo", "ooooo"],
-        anchor: { x: 2, y: 3 },
-      },
-      adult: {
-        grid: ["..ooo..", ".oaaao.", ".oaaao.", ".odddo.", "ooooooo"],
-        anchor: { x: 3, y: 4 },
-      },
-    },
-  },
-  glasses: {
-    place: "face",
-    point: "eye",
-    names: { es: "Gafas", en: "Glasses" },
-    art: {
-      young: { grid: ["ooo", "agg"], anchor: { x: 1, y: 1 } },
-      adult: {
-        grid: ["oooo", "aggo", "aggo", "oooo"],
-        anchor: { x: 1, y: 1 },
-      },
-    },
-  },
+  collar: piece("neck", "Collar", "Collar", -10, 7, [
+    "oo.................oo",
+    "oaoo.............ooao",
+    "odhaoooooooooooooaado",
+    ".oodaaahhhhhaaaaaddo.",
+    "...oooddddooooodooo..",
+    "......oooogwggooo....",
+    "..........oggo.......",
+    "...........oo........",
+  ]),
+  bandana: piece("neck", "Pañuelo", "Bandana", -11, 7, [
+    "oo.................oo",
+    "oaooo...........oooao",
+    "odhaaaooooooooooaaado",
+    ".oaddaaaaahhhhhaaddo.",
+    "..ooadddaaaaaaadado..",
+    "....ooaaddddaawado...",
+    "......oaawaawaado....",
+    ".......oaaaaaado.....",
+    "........oaawado......",
+    ".........oaado.......",
+    "..........odo........",
+    "...........o.........",
+  ]),
+  scarf: piece("neck", "Bufanda", "Scarf", -11, 7, [
+    ".oo................oo",
+    "oahoooo........oooohdo",
+    "ohhaaaaoooooooohaaaado",
+    "oaaaahaaahhaaaaahaaddo",
+    ".odddaaaahhaaaaaddddo.",
+    "..oaaoodddddddddoooo..",
+    "..ohadoooooooooo......",
+    ".oaaado...............",
+    ".ohhhho...............",
+    "oaaddo................",
+    "oddddo................",
+    "o.o.o.................",
+  ]),
+  bowtie: piece("neck", "Pajarita", "Bow tie", -7, 9, [
+    ".ooo.........ooo.",
+    "ohaaoo.....ooaaho",
+    "ohaaadooooodaaaho",
+    "oaaddoahhadoaddao",
+    "oadadoaaaddodadao",
+    "odaadoodddooaaado",
+    "odadoo.ooo.oodado",
+    ".ooo.........ooo.",
+  ]),
+  bow: piece("head", "Lazo", "Bow", -14, -13, [
+    ".oooo.......ooo.",
+    "ohaaaoo...ooaaho",
+    "owhaaadoooaaahho",
+    "ohaaddoahhoadaao",
+    "oaaaadoaaaoaddao",
+    "odaadoodddoaaado",
+    ".odoo..ooo.oodo.",
+    "..oo.oaado...o..",
+    ".....odoao......",
+    ".....o..o.......",
+  ]),
+  hat: piece("head", "Sombrero", "Hat", -10, -17, [
+    ".....oooooooooo.....",
+    "....ohhaaaaaaaao....",
+    "....ohaaaaaaaado....",
+    "....ohaaaaaaaado....",
+    "....oaaaaaaaaddo....",
+    "....odddddggwddo....",
+    "..oooggggggggggoo...",
+    "oohhaaaaaaaaaaaaddoo",
+    "oddddddddddddddddddo",
+    ".oooooooooooooooooo.",
+  ]),
+  crown: piece("head", "Corona", "Crown", -8, -17, [
+    "........g........",
+    "g......gwg......g",
+    "gg......g......gg",
+    "ogo....gag....ogo",
+    "oggg..ggagg..gggo",
+    ".owggggahaggggwo.",
+    ".ogggggahagggggo.",
+    ".ogadaagggaaadago.",
+    ".ogggggggggggggo.",
+    ".ooooooooooooooo.",
+  ]),
+  flower: piece("head", "Flor", "Flower", -13, -13, [
+    "....ooo....",
+    "...ohaho...",
+    ".ooohahooo.",
+    "ohhaaadaaao",
+    "oaaagggaado",
+    ".odogwgodo.",
+    ".oaagggadoo",
+    "ohaaddaaao.",
+    "oaadoohado.",
+    ".ooo..ooo..",
+  ]),
+  beanie: piece("head", "Gorro de lana", "Beanie", -11, -18, [
+    ".........ooo.........",
+    "........owwwo........",
+    "........owhho........",
+    "......ooohhhooo......",
+    "....oohaaaaaaadoo....",
+    "...ohaahaahaahaado...",
+    "..ohaaahaahaahaaado..",
+    ".ohadaadaadaadaadado.",
+    "ohoooooooooooooooohao",
+    "oahhahhahhahhahhahhdo",
+    "oaaadaadaadaadaadaddo",
+    ".odddddddddddddddddo.",
+    "..ooooooooooooooooo..",
+  ]),
+  glasses: piece("face", "Gafas", "Glasses", -10, -3, [
+    "...oooooo....oooooo...",
+    "..ohaaahao..ohaaahao..",
+    ".oaw....daooaw....dao.",
+    "oaow....oaaaow....oaoo",
+    "odo.....odddo.....odo.",
+    ".oa.....ao..oa....ao..",
+    "..oa...ao....oa..ao...",
+    "...odddo......oddo....",
+  ]),
+  shades: piece("face", "Gafas de sol", "Sunglasses", -10, -3, [
+    ".oooooooooooooooooooo.",
+    "ohhhhaaaaaaaaaaaaaaado",
+    "oabbwwbbbaaaabbwwbbado",
+    ".obwwbbbbo..obwwbbbo..",
+    ".owwbbbbbo..owwbbbbo..",
+    "..obbbbbo....obbbbo...",
+    "...odddo......oddo....",
+  ]),
+  monocle: piece("face", "Monóculo", "Monocle", -9, -4, [
+    "..oggggo..",
+    ".ogahhago.",
+    "ogw.....go",
+    "ga.w....ag",
+    "ga......ag",
+    "gd......dg",
+    "og......go",
+    ".ogddddgo.",
+    "g.oggggo..",
+    ".g........",
+    "g.........",
+    ".g........",
+    "..g.......",
+    "...g......",
+  ]),
 };
 
 export const isAccessoryKind = (value: unknown): value is AccessoryKind =>
