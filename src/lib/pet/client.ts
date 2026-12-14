@@ -1,4 +1,4 @@
-// The pet as /api/pet returns it (see api/lib/pet.php), and small helpers
+// A pet as /api/pets returns it (see api/lib/pet.php), and small helpers
 // shared by the pet page and the walker.
 import type { Accessory, AccessoryKind, AccessoryPlace } from "./accessories";
 import { ACCESSORIES, ACCESSORY_KINDS } from "./accessories";
@@ -12,6 +12,7 @@ export const STAT_NAMES = ["satiety", "happiness", "energy"] as const;
 export type StatName = (typeof STAT_NAMES)[number];
 
 export type ApiPet = {
+  id: number;
   species: Species;
   breed: BreedId;
   name: string;
@@ -28,6 +29,14 @@ export type ApiPet = {
 };
 
 export const PET_NAME_MAX = 24;
+/** How many pets an account can have at once (Pets::MAX_PETS). */
+export const MAX_PETS = 2;
+export const petPath = (pet: Pick<ApiPet, "id">): `/api/${string}` =>
+  `/api/pets/${pet.id}`;
+
+/** The list with `pet` put in place of the one with the same id. */
+export const replacePet = (pets: ApiPet[], pet: ApiPet) =>
+  pets.map((each) => (each.id === pet.id ? pet : each));
 export const ACCESSORY_PLACES = ["neck", "head", "face"] as const;
 
 /** The accessory kinds worn in a place, e.g. neck: collar and bandana. */
@@ -49,14 +58,14 @@ export function formatWait(seconds: number): string {
   return rest ? `${hours} h ${rest} min` : `${hours} h`;
 }
 
-// The walker and the pet page tell each other about changes (a new name,
-// accessories, the walk switched off) without another request.
-const EVENT = "pet-change";
-export const announcePet = (pet: ApiPet | null) =>
-  window.dispatchEvent(new CustomEvent<ApiPet | null>(EVENT, { detail: pet }));
-export function onPetChange(listener: (pet: ApiPet | null) => void) {
+// The walker and the pet page tell each other about changes (a new pet,
+// a new name or accessories, the walk switched off) without another request.
+const EVENT = "pets-change";
+export const announcePets = (pets: ApiPet[]) =>
+  window.dispatchEvent(new CustomEvent<ApiPet[]>(EVENT, { detail: pets }));
+export function onPetsChange(listener: (pets: ApiPet[]) => void) {
   const handler = (event: Event) =>
-    listener((event as CustomEvent<ApiPet | null>).detail);
+    listener((event as CustomEvent<ApiPet[]>).detail);
   window.addEventListener(EVENT, handler);
   return () => window.removeEventListener(EVENT, handler);
 }

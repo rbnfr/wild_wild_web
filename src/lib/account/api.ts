@@ -20,7 +20,7 @@ export type ApiErrorCode =
   | "not_signed_in"
   | "nothing_to_change"
   | "no_pet"
-  | "already_adopted"
+  | "pet_limit"
   | "cooldown"
   | "too_tired"
   | "unavailable"

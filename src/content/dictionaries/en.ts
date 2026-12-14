@@ -371,6 +371,13 @@ export const en: Dictionary = {
     signInLink: "Sign in or create an account",
     accountLink: "Account settings",
     loading: "Looking for your pet…",
+    pets: {
+      label: "Your pets",
+      adoptAnother: "Adopt another",
+      adoptTitle: "Adopt another pet",
+      anotherIntro:
+        "You can have a second pet if you like. Each one has its own needs, so you will look after both.",
+    },
     species: { dog: "Dog", cat: "Cat" },
     stage: {
       dog: { young: "Puppy", adult: "Adult" },
@@ -447,7 +454,7 @@ export const en: Dictionary = {
     },
     walk: {
       label: "Walk around the site",
-      hint: "Your pet walks along the bottom of the page while you browse.",
+      hint: "It walks along the bottom of the page while you browse. Point at it (or tap it on a phone) to show the button that hides it.",
       visit: "Visit {name}",
       hide: "Hide {name}",
     },
@@ -455,7 +462,7 @@ export const en: Dictionary = {
       cooldown: "{name} doesn't need that yet. Try again in {time}.",
       too_tired: "{name} is too tired to play. Let it take a nap first.",
       name: "Write a name (up to 24 characters).",
-      already_adopted: "You already have a pet.",
+      pet_limit: "You already have two pets, which is the most you can have.",
     },
   },
   legal,
