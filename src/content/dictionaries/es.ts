@@ -382,6 +382,13 @@ export const es = {
     signInLink: "Entrar o crear cuenta",
     accountLink: "Ajustes de la cuenta",
     loading: "Buscando a tu mascota…",
+    pets: {
+      label: "Tus mascotas",
+      adoptAnother: "Adoptar otra",
+      adoptTitle: "Adopta otra mascota",
+      anotherIntro:
+        "Si quieres, puedes tener una segunda mascota. Cada una tiene sus propias necesidades, así que tendrás que cuidar de las dos.",
+    },
     species: { dog: "Perro", cat: "Gato" },
     stage: {
       dog: { young: "Cachorro", adult: "Adulto" },
@@ -459,7 +466,7 @@ export const es = {
     },
     walk: {
       label: "Que pasee por la web",
-      hint: "Tu mascota camina por la parte de abajo de la página mientras navegas.",
+      hint: "Camina por la parte de abajo de la página mientras navegas. Pasa el ratón por encima (o tócala en el móvil) para ver el botón de ocultarla.",
       visit: "Visitar a {name}",
       hide: "Ocultar a {name}",
     },
@@ -468,7 +475,7 @@ export const es = {
       too_tired:
         "{name} no tiene energía para jugar. Déjale echar la siesta antes.",
       name: "Escribe un nombre (hasta 24 caracteres).",
-      already_adopted: "Ya tienes una mascota.",
+      pet_limit: "Ya tienes dos mascotas, que es el máximo.",
     },
   },
   legal,

@@ -30,12 +30,14 @@ import {
 } from "@/lib/pet";
 import {
   ACCESSORY_PLACES,
-  announcePet,
+  announcePets,
   CARE_ACTIONS,
   fill,
   formatWait,
   kindsFor,
+  MAX_PETS,
   PET_NAME_MAX,
+  petPath,
   STAT_NAMES,
   type ApiPet,
   type CareAction,
@@ -51,7 +53,8 @@ import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import { PetSprite } from "./pet-sprite";
 
 type PetTexts = Dictionary["pet"];
-type Loaded = { pet: ApiPet | null; at: number };
+/** Each pet with the time it was fetched, which its cooldowns count from. */
+type Loaded = { pet: ApiPet; at: number }[];
 
 // Screen pixels per art pixel for a medium breed; small breeds come out a
 // step smaller, big ones a step bigger.
@@ -103,8 +106,9 @@ function Stage({
 }
 
 /**
- * /mascota: adopt a pet, then look after it. Like the account page, it is
- * the same static HTML for everyone and loads the pet from /api/pet.
+ * /mascota: adopt a pet, then look after it, and a second one if the reader
+ * wants. Like the account page, it is the same static HTML for everyone and
+ * loads the pets from /api/pets.
  */
 export function PetPage({
   lang,
@@ -119,15 +123,18 @@ export function PetPage({
 }) {
   const hinted = useSignedIn();
   const [loaded, setLoaded] = useState<Loaded | undefined>();
+  // The pet on show, or the adoption form for a second one.
+  const [chosen, setChosen] = useState<number | "adopt" | null>(null);
   const [notice, setNotice] = useState<Notice>(null);
 
   useEffect(() => {
     if (!hinted) return;
     let live = true;
     const load = () =>
-      api<{ pet: ApiPet | null }>("GET", "/api/pet").then((result) => {
+      api<{ pets: ApiPet[] }>("GET", "/api/pets").then((result) => {
         if (!live) return;
-        if (result.ok) setLoaded({ pet: result.data.pet, at: Date.now() });
+        const at = Date.now();
+        if (result.ok) setLoaded(result.data.pets.map((pet) => ({ pet, at })));
         else if (result.error === "not_signed_in") notifySessionChange();
         else setNotice(errorNotice(account, result));
       });
@@ -143,16 +150,88 @@ export function PetPage({
     };
   }, [hinted, account]);
 
+  const save = (next: Loaded) => {
+    setLoaded(next);
+    announcePets(next.map((entry) => entry.pet));
+  };
   const update = (pet: ApiPet, message?: string) => {
-    setLoaded({ pet, at: Date.now() });
+    const at = Date.now();
+    save(
+      (loaded ?? []).map((entry) =>
+        entry.pet.id === pet.id ? { pet, at } : entry,
+      ),
+    );
     if (message) setNotice({ tone: "info", text: message });
-    announcePet(pet);
+  };
+  const adopted = (pet: ApiPet) => {
+    save([...(loaded ?? []), { pet, at: Date.now() }]);
+    setChosen(pet.id);
+    // The form was long: show the new pet from the top.
+    window.scrollTo({ top: 0 });
+    setNotice({
+      tone: "info",
+      text: fill(t.adopt.adopted, { name: pet.name }),
+    });
+  };
+  const choose = (next: number | "adopt") => {
+    setChosen(next);
+    setNotice(null);
   };
 
-  const pet = hinted ? loaded?.pet : null;
+  const pets = hinted ? (loaded ?? []) : [];
+  const adopting =
+    pets.length === 0 || (chosen === "adopt" && pets.length < MAX_PETS);
+  const current = adopting
+    ? null
+    : (pets.find((entry) => entry.pet.id === chosen) ?? pets[0]!);
+  const title = current
+    ? current.pet.name
+    : pets.length > 0
+      ? t.pets.adoptTitle
+      : account.pages.pet.title;
   return (
     <article className="container pet-page">
-      <h1>{pet ? pet.name : account.pages.pet.title}</h1>
+      {hinted && pets.length > 0 && (
+        <nav className="pet-switcher" aria-label={t.pets.label}>
+          <ul>
+            {pets.map(({ pet }) => (
+              <li key={pet.id}>
+                <button
+                  type="button"
+                  aria-pressed={current?.pet.id === pet.id}
+                  onClick={() => choose(pet.id)}
+                >
+                  <PetSprite
+                    look={pet}
+                    animation={pet.mood === "sad" ? "sad" : "sit"}
+                    still
+                    scale={2}
+                    width={56}
+                    height={56}
+                  />
+                  <span>{pet.name}</span>
+                </button>
+              </li>
+            ))}
+            {pets.length < MAX_PETS && (
+              <li>
+                <button
+                  type="button"
+                  className="pet-switcher-adopt"
+                  aria-pressed={adopting}
+                  onClick={() => choose("adopt")}
+                >
+                  <span aria-hidden="true" className="pet-switcher-plus">
+                    +
+                  </span>
+                  <span>{t.pets.adoptAnother}</span>
+                </button>
+              </li>
+            )}
+          </ul>
+        </nav>
+      )}
+      <h1>{title}</h1>
       {!hinted ? (
         <div className="pet-signed-out">
           <p>{t.signedOut}</p>
@@ -165,23 +244,22 @@ export function PetPage({
           <p className="account-loading">{t.loading}</p>
           <StatusMessage notice={notice} />
         </>
-      ) : loaded.pet === null ? (
+      ) : current === null ? (
         <AdoptForm
           lang={lang}
           t={t}
           account={account}
-          onAdopted={(adopted) =>
-            update(adopted, fill(t.adopt.adopted, { name: adopted.name }))
-          }
+          another={pets.length > 0}
+          onAdopted={adopted}
         />
       ) : (
         <PetSpace
-          key={loaded.pet.breed}
+          key={current.pet.id}
           lang={lang}
           t={t}
           account={account}
-          pet={loaded.pet}
-          at={loaded.at}
+          pet={current.pet}
+          at={current.at}
           notice={notice}
           onNotice={setNotice}
           onUpdate={update}
@@ -202,11 +280,14 @@ function AdoptForm({
   lang,
   t,
   account,
+  another,
   onAdopted,
 }: {
   lang: Locale;
   t: PetTexts;
   account: AccountTexts;
+  /** Adopting a second pet next to the first. */
+  another: boolean;
   onAdopted: (pet: ApiPet) => void;
 }) {
   const [species, setSpecies] = useState<Species>("dog");
@@ -225,7 +306,7 @@ function AdoptForm({
     const name = String(new FormData(event.currentTarget).get("name") ?? "");
     setBusy(true);
     setNotice(null);
-    const result = await api<{ pet: ApiPet }>("POST", "/api/pet", {
+    const result = await api<{ pet: ApiPet }>("POST", "/api/pets", {
       species,
       breed,
       name,
@@ -234,8 +315,8 @@ function AdoptForm({
     if (result.ok) return onAdopted(result.data.pet);
     const nameError = result.field === "name";
     setInvalidName(nameError);
-    if (result.error === "already_adopted")
-      setNotice({ tone: "error", text: t.errors.already_adopted });
+    if (result.error === "pet_limit")
+      setNotice({ tone: "error", text: t.errors.pet_limit });
     else if (nameError) setNotice({ tone: "error", text: t.errors.name });
     else setNotice(errorNotice(account, result));
   }
@@ -243,6 +324,7 @@ function AdoptForm({
   const look = { species, breed, stage: "young" } as const;
   return (
     <div className="pet-adopt">
+      {another && <p className="account-intro">{t.pets.anotherIntro}</p>}
       <p className="account-intro">{t.adopt.intro}</p>
       <form className="account-form pet-adopt-form" onSubmit={submit}>
         <fieldset className="pet-choice">
@@ -397,9 +479,13 @@ function PetSpace({
 
   async function act(action: CareAction) {
     setBusy(true);
-    const result = await api<{ pet: ApiPet }>("POST", "/api/pet/action", {
-      action,
-    });
+    const result = await api<{ pet: ApiPet }>(
+      "POST",
+      `/api/pets/${pet.id}/action`,
+      {
+        action,
+      },
+    );
     setBusy(false);
     if (result.ok) {
       reactTo(REACTIONS[action]);
@@ -643,7 +729,7 @@ function Customise({
   async function save(body: Record<string, unknown>, message: string) {
     setBusy(true);
     setNotice(null);
-    const result = await api<{ pet: ApiPet }>("PATCH", "/api/pet", body);
+    const result = await api<{ pet: ApiPet }>("PATCH", petPath(pet), body);
     setBusy(false);
     if (result.ok) {
       onUpdate(result.data.pet);

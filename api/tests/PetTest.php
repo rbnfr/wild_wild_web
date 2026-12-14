@@ -26,34 +26,58 @@ final class PetTest extends ApiTestCase
         $this->assertStatus(200, $this->call('POST', '/api/auth/verify', ['token' => $match[1]]));
     }
 
+    /** The pet the helpers below look after: the last one adopted. */
+    private ?int $petId = null;
+
     private function adopt(string $species = 'cat', string $breed = 'siamese', string $name = 'Miso'): Response
     {
-        return $this->call('POST', '/api/pet', ['species' => $species, 'breed' => $breed, 'name' => $name]);
+        $response = $this->call('POST', '/api/pets', ['species' => $species, 'breed' => $breed, 'name' => $name]);
+        if ($response->status === 201) {
+            $this->petId = $response->body['pet']['id'];
+        }
+        return $response;
+    }
+
+    /** @return list<array<string, mixed>> */
+    private function pets(): array
+    {
+        $response = $this->call('GET', '/api/pets');
+        $this->assertStatus(200, $response);
+        return $response->body['pets'];
     }
 
     /** @return array<string, mixed> */
-    private function pet(): array
+    private function pet(?int $id = null): array
     {
-        $response = $this->call('GET', '/api/pet');
-        $this->assertStatus(200, $response);
-        return $response->body['pet'];
+        $id ??= $this->petId;
+        foreach ($this->pets() as $pet) {
+            if ($pet['id'] === $id) {
+                return $pet;
+            }
+        }
+        $this->fail("No pet {$id}");
     }
 
-    private function act(string $action): Response
+    private function act(string $action, ?int $id = null): Response
     {
-        return $this->call('POST', '/api/pet/action', ['action' => $action]);
+        return $this->call('POST', '/api/pets/' . ($id ?? $this->petId) . '/action', ['action' => $action]);
+    }
+
+    private function patch(array $changes, ?int $id = null): Response
+    {
+        return $this->call('PATCH', '/api/pets/' . ($id ?? $this->petId ?? 1), $changes);
     }
 
     public function testNeedsASession(): void
     {
         $this->jar = [];
-        $this->assertStatus(401, $this->call('GET', '/api/pet'));
+        $this->assertStatus(401, $this->call('GET', '/api/pets'));
         $this->assertStatus(401, $this->adopt());
     }
 
-    public function testAdoptOnce(): void
+    public function testAdopt(): void
     {
-        $this->assertSame(['pet' => null], $this->call('GET', '/api/pet')->body);
+        $this->assertSame(['pets' => []], $this->call('GET', '/api/pets')->body);
         $this->assertStatus(422, $this->adopt('cat', 'labrador'));
         $this->assertStatus(422, $this->adopt('hamster', 'siamese'));
         $this->assertStatus(422, $this->adopt(name: "Mi\u{0007}so"));
@@ -62,6 +86,7 @@ final class PetTest extends ApiTestCase
         $adopted = $this->adopt(name: '  Miso  ');
         $this->assertStatus(201, $adopted);
         $pet = $adopted->body['pet'];
+        $this->assertIsInt($pet['id']);
         $this->assertSame(['cat', 'siamese', 'Miso', 'young'], [$pet['species'], $pet['breed'], $pet['name'], $pet['stage']]);
         $this->assertSame(['satiety' => 80, 'happiness' => 80, 'energy' => 80], $pet['stats']);
         $this->assertSame('happy', $pet['mood']);
@@ -69,8 +94,64 @@ final class PetTest extends ApiTestCase
         $this->assertFalse($pet['walkHidden']);
         $this->assertSame(['feed' => 0, 'play' => 0, 'pet' => 0, 'rest' => 0], $pet['cooldowns']);
 
-        $this->assertSame('already_adopted', $this->adopt('dog', 'beagle')->body['error']);
-        $this->assertSame('siamese', $this->pet()['breed']);
+        $this->assertSame([$pet['id']], array_column($this->pets(), 'id'));
+    }
+
+    public function testASecondPetIsOptionalAndAThirdIsRefused(): void
+    {
+        $first = $this->adopt()->body['pet'];
+        $this->clock->advance(6 * self::HOUR);
+        $second = $this->adopt('dog', 'beagle', 'Toby');
+        $this->assertStatus(201, $second);
+        $second = $second->body['pet'];
+        $this->assertNotSame($first['id'], $second['id']);
+
+        $third = $this->adopt('dog', 'corgi', 'Pipa');
+        $this->assertStatus(409, $third);
+        $this->assertSame(['error' => 'pet_limit', 'max' => 2], $third->body);
+        $this->assertSame(['Miso', 'Toby'], array_column($this->pets(), 'name'), 'oldest first');
+    }
+
+    public function testEachPetHasItsOwnNeedsCooldownsAndSettings(): void
+    {
+        $miso = $this->adopt()->body['pet']['id'];
+        $this->clock->advance(12 * self::HOUR);
+        $toby = $this->adopt('dog', 'beagle', 'Toby')->body['pet']['id'];
+
+        $this->assertSame(['satiety' => 40, 'happiness' => 47, 'energy' => 55], $this->pet($miso)['stats']);
+        $this->assertSame(['satiety' => 80, 'happiness' => 80, 'energy' => 80], $this->pet($toby)['stats']);
+
+        $this->assertStatus(200, $this->act('feed', $miso));
+        $this->assertSame(75, $this->pet($miso)['stats']['satiety']);
+        $this->assertSame(80, $this->pet($toby)['stats']['satiety']);
+        $this->assertSame(0, $this->pet($toby)['cooldowns']['feed'], 'feeding one does not wait on the other');
+        $this->assertStatus(200, $this->act('feed', $toby));
+
+        $this->assertStatus(200, $this->patch(['walkHidden' => true, 'name' => 'Nube'], $toby));
+        $this->assertSame([false, true], array_column($this->pets(), 'walkHidden'));
+        $this->assertSame(['Miso', 'Nube'], array_column($this->pets(), 'name'));
+    }
+
+    public function testOnlyTheOwnersPetsCanBeReached(): void
+    {
+        $miso = $this->adopt()->body['pet']['id'];
+        $this->call('POST', '/api/auth/logout', []);
+        $this->assertStatus(202, $this->call('POST', '/api/auth/register', [
+            'email' => 'sol@example.com',
+            'password' => self::PASSWORD,
+            'displayName' => 'Sol',
+            'locale' => 'es',
+            'acceptPrivacy' => true,
+            'ageConfirmed' => true,
+        ]));
+        preg_match('/#t=([A-Za-z0-9_-]{43})/', end($this->mail->sent)['text'], $match);
+        $this->assertStatus(200, $this->call('POST', '/api/auth/verify', ['token' => $match[1]]));
+
+        $this->assertSame([], $this->pets());
+        $this->assertSame('no_pet', $this->act('feed', $miso)->body['error']);
+        $this->assertSame('no_pet', $this->patch(['name' => 'Mía'], $miso)->body['error']);
+        $this->assertStatus(404, $this->call('POST', '/api/pets/abc/action', ['action' => 'feed']));
+        $this->assertStatus(404, $this->call('PATCH', '/api/pets/0', ['name' => 'Mía']));
     }
 
     public static function newBreeds(): iterable
@@ -93,7 +174,7 @@ final class PetTest extends ApiTestCase
             ['kind' => 'bowtie', 'colour' => 'orange'],
             ['kind' => 'monocle', 'colour' => 'ivory'],
         ];
-        $this->assertStatus(200, $this->call('PATCH', '/api/pet', ['accessories' => $outfit]));
+        $this->assertStatus(200, $this->patch(['accessories' => $outfit]));
         $pet = $this->pet();
         $this->assertSame($breed, $pet['breed']);
         $this->assertSame($outfit, $pet['accessories']);
@@ -194,10 +275,10 @@ final class PetTest extends ApiTestCase
 
     public function testNameAccessoriesAndWalkSetting(): void
     {
-        $this->assertStatus(404, $this->call('PATCH', '/api/pet', ['name' => 'Nube']));
+        $this->assertStatus(404, $this->patch(['name' => 'Nube']));
         $this->adopt();
-        $this->assertStatus(422, $this->call('PATCH', '/api/pet', []));
-        $updated = $this->call('PATCH', '/api/pet', [
+        $this->assertStatus(422, $this->patch([]));
+        $updated = $this->patch([
             'name' => 'Nube',
             'accessories' => [['kind' => 'bandana', 'colour' => 'red'], ['kind' => 'hat', 'colour' => 'blue']],
             'walkHidden' => true,
@@ -215,15 +296,16 @@ final class PetTest extends ApiTestCase
             ['hat'],
             ['kind' => 'hat', 'colour' => 'red'],
         ] as $invalid) {
-            $this->assertStatus(422, $this->call('PATCH', '/api/pet', ['accessories' => $invalid]));
+            $this->assertStatus(422, $this->patch(['accessories' => $invalid]));
         }
-        $this->assertStatus(422, $this->call('PATCH', '/api/pet', ['walkHidden' => 'yes']));
-        $this->assertSame([], $this->call('PATCH', '/api/pet', ['accessories' => []])->body['pet']['accessories']);
+        $this->assertStatus(422, $this->patch(['walkHidden' => 'yes']));
+        $this->assertSame([], $this->patch(['accessories' => []])->body['pet']['accessories']);
     }
 
     public function testDeletingTheAccountDeletesThePet(): void
     {
         $this->adopt();
+        $this->adopt('dog', 'beagle', 'Toby');
         $this->assertStatus(204, $this->call('DELETE', '/api/me', ['currentPassword' => self::PASSWORD]));
         $this->assertSame(0, (int) self::$pdo->query('SELECT COUNT(*) FROM pets')->fetchColumn());
     }
