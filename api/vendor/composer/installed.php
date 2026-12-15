@@ -3,7 +3,7 @@
         'name' => 'mary-granero/pet-api',
         'pretty_version' => 'dev-main',
         'version' => 'dev-main',
-        'reference' => '31a87757e4f5022228e2bb76fc21ebc614883389',
+        'reference' => '17c66e640a26bf5819890eb30e6cfd8d290c1587',
         'type' => 'project',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -13,7 +13,7 @@
         'mary-granero/pet-api' => array(
             'pretty_version' => 'dev-main',
             'version' => 'dev-main',
-            'reference' => '31a87757e4f5022228e2bb76fc21ebc614883389',
+            'reference' => '17c66e640a26bf5819890eb30e6cfd8d290c1587',
             'type' => 'project',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),
