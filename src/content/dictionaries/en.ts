@@ -37,6 +37,10 @@ export const en: Dictionary = {
       privacy: "Privacy",
       cookies: "Cookies",
     },
+    snow: {
+      stop: "Stop the snow",
+      start: "Let it snow",
+    },
   },
   hero: {
     label: "Ethology · Outreach · Pets",

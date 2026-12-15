@@ -44,6 +44,10 @@ export const es = {
       privacy: "Privacidad",
       cookies: "Cookies",
     },
+    snow: {
+      stop: "Detener la nieve",
+      start: "Que nieve",
+    },
   },
   hero: {
     label: "Etología · Divulgación · Mascotas",

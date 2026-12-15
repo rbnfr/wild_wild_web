@@ -644,6 +644,89 @@ test("reduced motion disables decorative animation", async ({ page }) => {
   expect(names.every((name) => name === "none")).toBe(true);
 });
 
+test("in season, snow falls behind the header and the visitor can stop it", async ({
+  browser,
+}) => {
+  const context = await browser.newContext({
+    viewport: { width: 375, height: 812 },
+    reducedMotion: "no-preference",
+  });
+  const page = await context.newPage();
+  await page.clock.setFixedTime(new Date(2026, 11, 20, 12));
+  await openPage(page);
+  await expect(page.locator("html")).toHaveAttribute(
+    "data-season",
+    "christmas",
+  );
+  const snow = page.locator(".snowfall");
+  await expect(snow).toHaveAttribute("aria-hidden", "true");
+  const layer = await snow.evaluate((element) => {
+    const style = getComputedStyle(element);
+    return { pointerEvents: style.pointerEvents, zIndex: style.zIndex };
+  });
+  expect(layer.pointerEvents).toBe("none");
+  // Under the sticky header and the pet walker.
+  expect(Number(layer.zIndex)).toBeLessThan(20);
+  expect(
+    await snow
+      .locator(".snowflake")
+      .first()
+      .evaluate((element) => getComputedStyle(element).animationName),
+  ).toContain("snow-fall");
+  // Every control stays clickable through the snow.
+  await page.getByRole("button", { name: es.header.menu }).click();
+  await expect(page.locator("#main-navigation")).toBeVisible();
+  await page.keyboard.press("Escape");
+
+  await page.getByRole("button", { name: es.footer.snow.stop }).click();
+  await expect(snow).toHaveCount(0);
+  await page.reload();
+  await page.waitForLoadState("networkidle");
+  await expect(snow).toHaveCount(0);
+  await expect(page.locator("html")).toHaveAttribute(
+    "data-season",
+    "christmas",
+  );
+  await page.getByRole("button", { name: es.footer.snow.start }).click();
+  await expect(snow).toHaveCount(1);
+  await context.close();
+});
+
+test("with reduced motion the Christmas decoration stays still", async ({
+  page,
+}) => {
+  await page.clock.setFixedTime(new Date(2026, 11, 24, 12));
+  await openPage(page);
+  await expect(page.locator("html")).toHaveAttribute(
+    "data-season",
+    "christmas",
+  );
+  await expect(page.locator(".snowfall")).toHaveCount(0);
+  await expect(page.locator(".snow-toggle")).toHaveCount(0);
+  const garland = await page
+    .locator(".header-inner")
+    .evaluate((element) => getComputedStyle(element, "::before").content);
+  expect(garland).not.toBe("none");
+});
+
+test("after Reyes the Christmas decoration is gone without a new build", async ({
+  browser,
+}) => {
+  const context = await browser.newContext({ reducedMotion: "no-preference" });
+  const page = await context.newPage();
+  await page.clock.setFixedTime(new Date(2027, 0, 7, 0, 1));
+  await openPage(page);
+  await expect(page.locator("html")).not.toHaveAttribute("data-season");
+  await expect(page.locator(".snowfall")).toHaveCount(0);
+  await expect(page.locator(".snow-toggle")).toHaveCount(0);
+  expect(
+    await page
+      .locator(".header-inner")
+      .evaluate((element) => getComputedStyle(element, "::before").content),
+  ).toBe("none");
+  await context.close();
+});
+
 for (const [locale, expected] of [
   ["en-US", "/en/"],
   ["es-ES", "/es/"],
