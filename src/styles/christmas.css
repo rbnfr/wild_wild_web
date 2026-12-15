@@ -1,0 +1,134 @@
+/*
+ * Christmas decoration, in season only: the client marks
+ * <html data-season="christmas"> (see components/christmas). Everything here
+ * is decoration: it takes no clicks and never covers the header controls,
+ * the menus (top layer) or the pet walking along the bottom (z-index 25).
+ */
+
+/* ---------- Falling snow ---------- */
+/* Over the page but under the sticky header (z-index 20), so the flakes
+   pass behind the navigation instead of over it. */
+.snowfall {
+  position: fixed;
+  inset: 0;
+  z-index: 15;
+  overflow: hidden;
+  pointer-events: none;
+  contain: strict;
+}
+/* White with a sky-blue rim: visible on the blue bands and on white. */
+.snowflake {
+  position: absolute;
+  top: 0;
+  left: var(--x);
+  width: var(--size);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow:
+    0 0 0 1px rgb(143 194 255 / 0.55),
+    0 0 4px rgb(143 194 255 / 0.5);
+  opacity: var(--opacity);
+  translate: 0 -16px;
+  transform: translateX(0);
+}
+/* Motion is opt-in: with reduced motion the flakes are not rendered at all
+   (see the component), and nothing here moves. */
+@media (prefers-reduced-motion: no-preference) {
+  .snowflake {
+    animation:
+      snow-fall var(--duration) linear var(--delay) infinite,
+      snow-sway calc(var(--duration) / 4) ease-in-out var(--delay) infinite
+        alternate;
+  }
+}
+@keyframes snow-fall {
+  to {
+    translate: 0 calc(100vh + 16px);
+    translate: 0 calc(100lvh + 16px);
+  }
+}
+@keyframes snow-sway {
+  from {
+    transform: translateX(calc(var(--sway) / -2));
+  }
+  to {
+    transform: translateX(calc(var(--sway) / 2));
+  }
+}
+/* Half as many flakes on narrow screens. */
+@media (max-width: 760px) {
+  .snowflake:nth-child(2n) {
+    display: none;
+  }
+}
+
+/* ---------- Garlands of lights in the top corners ---------- */
+/* Hung from the header's lower corners, outside its box, so they never sit
+   on its controls and follow it if the navigation wraps to a second row. */
+:root[data-season="christmas"] .header-inner::before,
+:root[data-season="christmas"] .header-inner::after {
+  content: "";
+  position: absolute;
+  top: calc(100% + 1px);
+  width: 192px;
+  height: 30px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 30'%3E %3Cpath d='M0 2 Q55 34 110 4 Q150 26 190 2' fill='none' stroke='%232d4a3c' stroke-width='1.3' stroke-linecap='round'/%3E %3Crect x='20.4' y='11.7' width='3.2' height='2.8' rx='0.6' fill='%232d4a3c'/%3E%3Cellipse cx='22' cy='17.7' rx='2.9' ry='4' fill='%23e0524a'/%3E%3Cellipse cx='21.1' cy='16.5' rx='0.8' ry='1.3' fill='white' fill-opacity='0.7'/%3E%3Crect x='53.4' y='17.9' width='3.2' height='2.8' rx='0.6' fill='%232d4a3c'/%3E%3Cellipse cx='55' cy='23.9' rx='2.9' ry='4' fill='%23f4b942'/%3E%3Cellipse cx='54.1' cy='22.7' rx='0.8' ry='1.3' fill='white' fill-opacity='0.7'/%3E%3Crect x='86.4' y='12.9' width='3.2' height='2.8' rx='0.6' fill='%232d4a3c'/%3E%3Cellipse cx='88' cy='18.9' rx='2.9' ry='4' fill='%233fa36b'/%3E%3Cellipse cx='87.1' cy='17.7' rx='0.8' ry='1.3' fill='white' fill-opacity='0.7'/%3E%3Crect x='132.4' y='12.5' width='3.2' height='2.8' rx='0.6' fill='%232d4a3c'/%3E%3Cellipse cx='134' cy='18.5' rx='2.9' ry='4' fill='%23e0524a'/%3E%3Cellipse cx='133.1' cy='17.3' rx='0.8' ry='1.3' fill='white' fill-opacity='0.7'/%3E%3Crect x='164.4' y='11.7' width='3.2' height='2.8' rx='0.6' fill='%232d4a3c'/%3E%3Cellipse cx='166' cy='17.7' rx='2.9' ry='4' fill='%23f4b942'/%3E%3Cellipse cx='165.1' cy='16.5' rx='0.8' ry='1.3' fill='white' fill-opacity='0.7'/%3E%3C/svg%3E")
+    no-repeat 0 0 / 100% 100%;
+  filter: drop-shadow(0 1px 1px rgb(12 39 80 / 0.25));
+  pointer-events: none;
+}
+:root[data-season="christmas"] .header-inner::before {
+  left: 0;
+}
+:root[data-season="christmas"] .header-inner::after {
+  right: 0;
+  scale: -1 1;
+}
+@media (max-width: 760px) {
+  :root[data-season="christmas"] .header-inner::before,
+  :root[data-season="christmas"] .header-inner::after {
+    width: 112px;
+    height: 18px;
+  }
+}
+
+/* ---------- Snow lying on the footer ---------- */
+:root[data-season="christmas"] .site-footer {
+  position: relative;
+}
+:root[data-season="christmas"] .site-footer::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 14px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 16' preserveAspectRatio='none'%3E %3Cpath d='M0 0H120V7C110 7 106 12 98 12C90 12 88 6 78 6C68 6 66 13 56 13C46 13 44 7 34 7C24 7 22 11 14 11C7 11 4 7 0 7Z' fill='white'/%3E %3C/svg%3E")
+    repeat-x 0 0 / 120px 100%;
+  filter: drop-shadow(0 2px 1px rgb(12 58 122 / 0.12));
+  pointer-events: none;
+}
+
+/* ---------- Stopping the snow (footer) ---------- */
+.snow-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+@media print {
+  .snowfall,
+  .snow-toggle,
+  :root[data-season="christmas"] .header-inner::before,
+  :root[data-season="christmas"] .header-inner::after,
+  :root[data-season="christmas"] .site-footer::before {
+    display: none;
+  }
+}

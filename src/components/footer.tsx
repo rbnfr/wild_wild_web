@@ -1,4 +1,5 @@
 import { SocialIcons } from "@/components/social-icons";
+import { SnowToggle } from "@/components/christmas/snow-toggle";
 import type { Dictionary } from "@/content/dictionaries";
 import type { Locale } from "@/i18n/config";
 import { href, legalPageIds } from "@/i18n/routes";
@@ -21,6 +22,7 @@ export function Footer({ lang, t }: { lang: Locale; t: Dictionary }) {
               </a>
             ))}
           </nav>
+          <SnowToggle stop={t.footer.snow.stop} start={t.footer.snow.start} />
         </div>
       </div>
     </footer>
